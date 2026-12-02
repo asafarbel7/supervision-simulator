@@ -797,6 +797,7 @@ function errText(e) {
   if (code === 'rate_limited') return 'יותר מדי בקשות כרגע. נסו שוב בעוד דקה.';
   if (code === 'too_long') return 'הטקסט ארוך מדי. קצרו מעט ונסו שוב.';
   if (code === 'refused') return 'לא התקבלה תשובה לבקשה הזו. נסו לנסח אחרת.';
+  if (code === 'empty' || code === 'upstream' || code === 'network') return 'שירות ה־AI לא זמין לרגע. מה שכתבתם נשמר: נסו לשלוח שוב בעוד דקה.';
   return '';
 }
 
@@ -984,7 +985,12 @@ async function chatSend(s) {
   const note = `[הערת מערכת, לא חלק מדברי המדריך: ענה/י רק במילים ש${s.intern} אומר/ת בקול, בגוף ראשון. בלי תיאור פעולות, הבעות או מחשבות, ובלי לכתוב את השם ${s.intern}.${last ? ` זו ההודעה האחרונה בפגישה: הגב/י לה במשפט עד שלושה וסגור/סגרי את הפגישה באופן טבעי ומתאים למה שנאמר, למשל במה שאת/ה לוקח/ת איתך או במה שעוד לא פתור.` : ''}]`;
   const send = c.turns.map((t, k) => k === c.turns.length - 1 ? {role: 'user', content: t.content + '\n\n' + note} : t);
   try {
-    const text = await llmChat(send, t => { if (live) live.textContent = speech(s, t); });
+    let text = '';
+    for (let k = 0; k < 2 && !String(text).trim(); k++) {   // an empty stream means the AI service hiccupped: try once more
+      if (k) await new Promise(r => setTimeout(r, 1500));
+      text = await llmChat(send, t => { if (live) live.textContent = speech(s, t); });
+    }
+    if (!String(text).trim()) throw {code: 'empty'};
     c.turns.push({role: 'assistant', content: speech(s, text) || text.trim()});
   } catch (e) {
     c.turns.pop();

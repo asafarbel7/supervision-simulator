@@ -68,7 +68,19 @@ async function viaNvidia(mode, messages) {
 
 export default async (req) => {
   const p = provider();
-  if (req.method === "GET") return Response.json({ ready: !!p, provider: p });
+  if (req.method === "GET") {
+    const u = new URL(req.url);
+    if (u.searchParams.has("diag")) {
+      // names and URLs only, never key values
+      const has = (k) => !!process.env[k];
+      return Response.json({
+        ANTHROPIC_API_KEY: has("ANTHROPIC_API_KEY"), ANTHROPIC_BASE_URL: process.env.ANTHROPIC_BASE_URL || null,
+        NETLIFY_AI_GATEWAY_KEY: has("NETLIFY_AI_GATEWAY_KEY"), NETLIFY_AI_GATEWAY_URL: process.env.NETLIFY_AI_GATEWAY_URL || null,
+        keyLen: (process.env.ANTHROPIC_API_KEY || "").length,
+      });
+    }
+    return Response.json({ ready: !!p, provider: p });
+  }
   if (req.method !== "POST") return fail("method_not_allowed", 405);
   if (!p) return fail("not_configured", 503);
 
