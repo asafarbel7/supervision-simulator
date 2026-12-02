@@ -22,7 +22,7 @@ const sseLine = (text) => `data: ${JSON.stringify({ choices: [{ delta: { content
 
 async function viaClaude(mode, messages) {
   const client = new Anthropic();
-  const params = { model: CLAUDE_MODEL(), system: SYSTEM, messages, max_tokens: mode === "chat" ? 400 : 900, temperature: mode === "chat" ? 0.7 : 0.4 };
+  const params = { model: CLAUDE_MODEL(), system: SYSTEM, messages, max_tokens: mode === "chat" ? 400 : 900 };
   if (mode === "json") {
     const r = await client.messages.create(params);
     const text = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
