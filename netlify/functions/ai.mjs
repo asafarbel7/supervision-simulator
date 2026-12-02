@@ -87,7 +87,8 @@ export default async (req) => {
   } catch (e) {
     console.log("ai call failed", String(e));
     const status = e && e.status;
-    return status === 429 ? fail("rate_limited", 429) : fail("upstream", 502);
+    if (status === 429) return fail("rate_limited", 429);
+    return Response.json({ code: "upstream", detail: String((e && e.message) || e).slice(0, 300) }, { status: 502 });
   }
 };
 
