@@ -178,6 +178,20 @@ textarea:focus{outline:2px solid var(--band);outline-offset:1px}
 .linkbtn.warn{color:var(--bad)}
 @media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:relative;top:0}}
 @media(max-height:860px){.side{position:relative;top:0}}
+.turnc{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:14px;color:var(--mute)}
+.turnc span{display:flex;gap:5px}
+.turnc i{width:26px;height:6px;border-radius:3px;background:var(--line)}
+.turnc i.on{background:var(--acc)}
+.fbsum{margin:8px 0 4px;font-size:16px}
+.crit{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:0}
+.crit li{border-top:1px solid var(--line);padding:10px 0}
+.crit .ch{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.crit p{margin:4px 0 0;font-size:15px}
+.crit q{display:block;margin-top:6px;padding-inline-start:10px;border-inline-start:3px solid var(--line);color:var(--mute);font:500 15px/1.5 'Frank Ruhl Libre',Georgia,serif}
+.dots{display:flex;gap:4px;flex:none}
+.dots i{width:10px;height:10px;border-radius:50%;border:1px solid var(--mute)}
+.dots i.on{background:var(--band);border-color:var(--band)}
+:root[data-theme=dark] .dots i.on{background:var(--ink);border-color:var(--ink)}
 @media(max-width:860px){.shero .wrap{grid-template-columns:minmax(0,1fr)}.progress .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}.lvbox{grid-column:1/-1}}
 @media(max-width:640px){.hero{display:block;min-height:0}.hero-img{position:relative;height:250px;object-position:center 25%}.hero::after{display:none}.hero-in{background:#0b3a48}}
 @media(max-width:520px){.stat b{font-size:24px}.msg{max-width:88%}.step{width:38px;height:38px}.legend{font-size:13px}}
@@ -868,12 +882,14 @@ function renderChat(s) {
       <div class="btns"><button class="btn" data-act="chat-start" data-s="${s.id}">להתחיל שיחה</button></div>`;
     return;
   }
-  box.innerHTML = title + `<div class="msgs" aria-live="polite"></div>
-    <div class="chatin"><label class="sr" for="chat-in">ההודעה שלכם</label><textarea id="chat-in" placeholder="מה תגידו ל${s.intern}? (Enter לשליחה)"${c.busy || c.ended ? ' disabled' : ''}></textarea>
-    <button class="btn" data-act="chat-send" data-s="${s.id}"${c.busy || c.ended ? ' disabled' : ''}>שליחה</button></div>
+  const used = userTurns(c), left = MAX_TURNS - used, locked = c.busy || c.ended || left <= 0;
+  box.innerHTML = title + `<p class="turnc">${c.ended ? 'השיחה הסתיימה' : `הודעה ${Math.min(used + 1, MAX_TURNS)} מתוך ${MAX_TURNS}`}<span>${[...Array(MAX_TURNS)].map((_, k) => `<i class="${k < used ? 'on' : ''}"></i>`).join('')}</span></p>
+    <div class="msgs" aria-live="polite"></div>
+    ${c.ended ? '' : `<div class="chatin"><label class="sr" for="chat-in">ההודעה שלכם</label><textarea id="chat-in" placeholder="${left === 1 ? `ההודעה האחרונה שלכם בפגישה. אחריה ${s.intern} יסכם/תסכם ותקבלו משוב` : `מה תגידו ל${s.intern}? (Enter לשליחה)`}"${locked ? ' disabled' : ''}></textarea>
+    <button class="btn" data-act="chat-send" data-s="${s.id}"${locked ? ' disabled' : ''}>שליחה</button></div>`}
     <div class="btns">
-      <button class="btn ghost" data-act="chat-end" data-s="${s.id}"${c.busy || c.ended || c.turns.length < 4 ? ' disabled' : ''}>סיום וקבלת משוב</button>
-      <button class="btn ghost" data-act="chat-restart" data-s="${s.id}"${c.busy ? ' disabled' : ''}>התחלה מחדש</button>
+      ${c.ended ? '' : `<button class="btn ghost" data-act="chat-end" data-s="${s.id}"${c.busy || used < 1 ? ' disabled' : ''}>סיום מוקדם וקבלת משוב</button>`}
+      <button class="btn ghost" data-act="chat-restart" data-s="${s.id}"${c.busy || c.fbWait ? ' disabled' : ''}>שיחה חדשה</button>
     </div><div class="cfb"></div>`;
   const msgs = box.querySelector('.msgs');
   c.turns.slice(1).forEach(t => msgs.append(bubble(s, t.role === 'user', t.content)));
@@ -881,8 +897,61 @@ function renderChat(s) {
   msgs.scrollTop = msgs.scrollHeight;
   const fb = box.querySelector('.cfb');
   if (c.fbWait) { const w = el('div', 'ai'); w.append(el('p', 'wait', 'קורא את השיחה ומכין משוב…')); fb.append(w); }
-  if (c.fb) fb.append(aiBox(c.fb));
+  if (c.fb) fb.append(chatFbBox(c.fb));
   if (c.err) fb.append(el('p', 'note', c.err));
+  if (c.err && c.ended && !c.fbWait && !c.fb) fb.insertAdjacentHTML('beforeend', `<div class="btns"><button class="btn" data-act="chat-end" data-s="${s.id}">לנסות שוב לקבל משוב</button></div>`);
+}
+
+const MAX_TURNS = 3;
+const userTurns = c => c.turns.slice(2).filter(t => t.role === 'user').length;
+
+/* the feedback agent's rubric: five criteria, each scored 1-5 against quotes from the supervisor's own words */
+const CRIT = [
+  {k: 'alliance', n: 'ברית ויחס', d: 'חום, כבוד ותחושת ביטחון: המתמחה מרגיש/ה שאפשר לדבר בפתיחות, גם על קושי או טעות'},
+  {k: 'explore', n: 'סקרנות ושאלות פתוחות', d: 'שאלות פתוחות, שיקוף ושתיקה שמזמינים את המתמחה לחשוב ולספר, במקום הרצאה, חקירה או שאלות סגורות'},
+  {k: 'focus', n: 'התמקדות בדילמה', d: 'התייחסות למה שבאמת קורה במקרה הזה ולנקודות המפתח שלו, ולא לשיחה כללית'},
+  {k: 'learning', n: 'קידום למידה ועצמאות', d: 'עוזר/ת למתמחה להבין ולגבש דרך פעולה משלו/ה; לא נותן/ת פתרון מוכן מוקדם מדי, וגם לא משאיר/ה אותו/ה בלי כיוון'},
+  {k: 'frame', n: 'מסגרת, גבולות ואחריות', d: 'שומר/ת על מסגרת ההדרכה ועל האחריות המקצועית והאתית; מציב/ה גבול או מציין/ת חובה כשהמקרה דורש זאת'}
+];
+
+const norm = x => String(x || '').replace(/[״"„“”'׳.,!?…:;()\-–\s]/g, '');
+
+function cleanChatFb(r, said) {
+  const base = cleanAI(r);
+  const all = norm(said);
+  const got = Array.isArray(r && r.criteria) ? r.criteria : [];
+  const crit = CRIT.map(c => {
+    const x = got.find(g => g && g.k === c.k) || {};
+    let sc = Math.round(Number(x.score)); if (!(sc >= 1)) sc = 1; if (sc > 5) sc = 5;
+    let ev = String(x.evidence || '').trim();
+    if (ev && (norm(ev).length < 4 || !all.includes(norm(ev)))) ev = '';   // keep only quotes that really appear in what the supervisor wrote
+    return {n: c.n, score: sc, comment: String(x.comment || ''), evidence: ev};
+  });
+  base.score = Math.round(crit.reduce((a, c) => a + c.score, 0) / crit.length);
+  base.crit = crit;
+  base.summary = String((r && r.summary) || '');
+  return base;
+}
+
+function chatFbBox(r) {
+  const d = aiBox(r);
+  const sc = d.querySelector('.score');
+  if (r.summary) sc.after(el('p', 'fbsum', r.summary));
+  const h = el('h4', '', 'לפי הקריטריונים');
+  const u = el('ul', 'crit');
+  r.crit.forEach(c => {
+    const li = el('li');
+    const top = el('div', 'ch'); top.append(el('b', '', c.n));
+    const dots = el('span', 'dots'); dots.setAttribute('aria-label', `${c.score} מתוך 5`);
+    for (let k = 1; k <= 5; k++) dots.append(el('i', k <= c.score ? 'on' : ''));
+    top.append(dots); li.append(top);
+    if (c.comment) li.append(el('p', '', c.comment));
+    if (c.evidence) li.append(el('q', '', c.evidence));
+    u.append(li);
+  });
+  const anchor = d.querySelector('h4');
+  if (anchor) { d.insertBefore(h, anchor); d.insertBefore(u, anchor); } else { d.append(h, u); }
+  return d;
 }
 
 function bubble(s, me, text) {
@@ -898,42 +967,66 @@ function bubble(s, me, text) {
 async function chatSend(s) {
   const c = chats[s.id]; const inp = document.getElementById('chat-in');
   if (!c || !inp) return;
-  const msg = inp.value.trim(); if (!msg || c.busy) return;
+  const msg = inp.value.trim(); if (!msg || c.busy || c.ended || userTurns(c) >= MAX_TURNS) return;
   c.turns.push({role: 'user', content: msg}); c.busy = true; c.err = '';
+  const last = userTurns(c) >= MAX_TURNS;
   renderChat(s);
   const live = document.querySelector('#chat [data-live] .msg span');
+  const send = c.turns.map((t, k) => k === c.turns.length - 1 && last
+    ? {role: 'user', content: t.content + `\n\n[הערת מערכת, לא חלק מדברי המדריך: זו ההודעה האחרונה בפגישה. הגב/י לה כ${s.intern} במשפט עד שלושה, וסגור/סגרי את הפגישה באופן טבעי ומתאים למה שנאמר, למשל במה שאת/ה לוקח/ת איתך או במה שעוד לא פתור. בלי לצאת מהדמות.]`}
+    : t);
   try {
-    const text = await llmChat(c.turns, t => { if (live) live.textContent = t; });
+    const text = await llmChat(send, t => { if (live) live.textContent = t; });
     c.turns.push({role: 'assistant', content: text.trim()});
   } catch (e) {
     c.turns.pop();
     c.err = errText(e) || 'התשובה לא הגיעה. נסו לשלוח שוב.';
   }
   c.busy = false;
+  if (!c.err && last) { chatEnd(s); return; }
   if (cur === s) { renderChat(s); const i2 = document.getElementById('chat-in'); if (i2 && !aiOff) { if (c.err) i2.value = msg; i2.focus(); } }
 }
 
 async function chatEnd(s) {
-  const c = chats[s.id]; c.ended = true; c.fbWait = true; c.err = '';
+  const c = chats[s.id]; if (!c || c.fbWait) return;
+  c.ended = true; c.fbWait = true; c.err = ''; c.fb = null;
   renderChat(s);
-  const transcript = c.turns.slice(1).map(t => `${t.role === 'user' ? 'מדריך/ה' : s.intern}: ${t.content}`).join('\n');
+  const lines = c.turns.slice(1).map(t => `${t.role === 'user' ? 'מדריך/ה' : s.intern}: ${t.content}`);
+  const said = c.turns.slice(2).filter(t => t.role === 'user').map(t => t.content).join('\n');
+  const n = userTurns(c);
   const keys = s.qs.filter(q => q.keys).flatMap(q => q.keys);
-  const prompt = `את/ה מדריך/ה בכיר/ה של מדריכים בפסיכולוגיה חינוכית בישראל. לפניך תמליל של שיחת תרגול בין מוסמך/ת להדרכה („מדריך/ה״) לבין מתמחה מדומה (${s.intern}).
+  const prompt = `את/ה סוכן/ת משוב: מדריך/ה בכיר/ה של מדריכים בפסיכולוגיה חינוכית בישראל. לפניך תמליל של פגישת תרגול קצרה בין מוסמך/ת להדרכה („מדריך/ה״) לבין מתמחה מדומה (${s.intern}, שמשוחק/ת על ידי AI). למדריך/ה היו לכל היותר ${MAX_TURNS} הודעות, ובפועל נשלחו ${n}.
 
 רקע המקרה: ${s.meta}. ${s.story.join(' ')}
+מה עובר על המתמחה: ${s.persona}
 
-נקודות שחשוב להתייחס אליהן במקרה הזה:
+נקודות המפתח של המקרה:
 - ${keys.join('\n- ')}
 
-מקורות מרשימת הקריאה של הקורס שקשורים לתרחיש:
+מקורות מרשימת הקריאה שקשורים לתרחיש:
 ${readingsFor(s)}
 
-התמליל:
-${transcript}
+התמליל המלא:
+${lines.join('\n')}
 
-תן/י משוב על אופן ההדרכה של המדריך/ה (לא על המתמחה). ${JSON_SPEC}`;
-  try { c.fb = cleanAI(await llmJSON(prompt)); }
-  catch (e) { c.err = errText(e) || 'המשוב לא הגיע. אפשר לנסות שוב.'; c.ended = false; }
+הערך/י את ההדרכה (לא את המתמחה) לפי חמשת הקריטריונים האלה, כל אחד בציון 1 עד 5:
+${CRIT.map(c => `- ${c.k}: ${c.n}. ${c.d}`).join('\n')}
+
+סולם: 1 = לא הופיע, או שהתגובה פגעה בקריטריון; 2 = ניצן ראשון בלבד; 3 = הופיע חלקית; 4 = טוב וברור; 5 = מדויק ומצוין לרגע הזה.
+
+כללים מחייבים:
+1. שפוט/שפטי רק לפי מה שהמדריך/ה כתב/ה בפועל בתמליל. אל תשבח/י דבר שלא נאמר. אם קריטריון לא הופיע, כתוב/כתבי זאת ותן/י ציון נמוך.
+2. התחשב/י בכך שמדובר בפגישה קצרה של ${n} הודעות: אל תדרוש/י שהכול יקרה, אבל העדף/י הודעות מכוונות.
+3. evidence: ציטוט קצר, מילה במילה, מתוך דברי המדריך/ה בלבד (לא מדברי ${s.intern}). אם אין ציטוט מתאים, השאר/י "".
+4. התייחס/י גם לתגובה של ${s.intern}: אם המתמחה נפתח/ה או נסגר/ה, קשר/י זאת למה שהמדריך/ה אמר/ה לפני כן.
+5. אם ההודעות של המדריך/ה היו קצרות מאוד, לא רלוונטיות או לא רציניות, אמור/אמרי זאת בפשטות ובכבוד, עם ציונים נמוכים.
+6. כתוב/כתבי בקצרה: comment הוא משפט אחד.
+
+החזר/י רק JSON תקין, בלי שום טקסט לפניו או אחריו, בצורה:
+{"summary": "שני משפטים שמסכמים מה קרה בפגישה ואיך ${s.intern} הגיב/ה להדרכה", "criteria": [{"k": "alliance", "score": 3, "comment": "...", "evidence": "..."}, ... לכל חמשת הקריטריונים לפי הסדר], "strengths": ["עד 2 משפטים"], "missing": ["עד 2 משפטים"], "tip": "משפט אחד: ניסוח חלופי שאפשר היה להגיד בהודעה מסוימת מהשיחה", "concept": "מושג אחד מתיאוריית ההדרכה שרלוונטי לשיחה, במשפט הסבר והפניה למקור אחד מהרשימה למעלה (מחבר ושנה). אל תייחס/י למקור טענות שלא מופיעות ברעיונות המרכזיים שלו."}
+כתוב/כתבי בעברית, בפנייה ברבים („ניסחתם״, „כדאי לכם״), בטון חם, מקצועי וישיר.`;
+  try { c.fb = cleanChatFb(await llmJSON(prompt), said); }
+  catch (e) { c.err = errText(e) || 'המשוב לא הגיע. אפשר לנסות שוב.'; }
   c.fbWait = false;
   if (cur === s) renderChat(s);
 }

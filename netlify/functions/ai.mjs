@@ -22,7 +22,7 @@ const sseLine = (text) => `data: ${JSON.stringify({ choices: [{ delta: { content
 
 async function viaClaude(mode, messages) {
   const client = new Anthropic();
-  const params = { model: CLAUDE_MODEL(), system: SYSTEM, messages, max_tokens: mode === "chat" ? 400 : 900 };
+  const params = { model: CLAUDE_MODEL(), system: SYSTEM, messages, max_tokens: mode === "chat" ? 400 : 2000 };
   if (mode === "json") {
     const r = await client.messages.create(params);
     const text = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
@@ -50,7 +50,7 @@ async function viaNvidia(mode, messages) {
   const upstream = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${Netlify.env.get("NVIDIA_API_KEY")}`, accept: mode === "chat" ? "text/event-stream" : "application/json" },
-    body: JSON.stringify({ model: NVIDIA_MODEL(), messages: [{ role: "system", content: SYSTEM }, ...messages], max_tokens: mode === "chat" ? 400 : 900, temperature: mode === "chat" ? 0.7 : 0.4, stream: mode === "chat" }),
+    body: JSON.stringify({ model: NVIDIA_MODEL(), messages: [{ role: "system", content: SYSTEM }, ...messages], max_tokens: mode === "chat" ? 400 : 2000, temperature: mode === "chat" ? 0.7 : 0.4, stream: mode === "chat" }),
   });
   if (!upstream.ok) {
     console.log("nvidia status", upstream.status, (await upstream.text()).slice(0, 300));
