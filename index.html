@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*{box-sizing:border-box}body{margin:0}</style></head><body>
+<title>סימולטור הדרכה</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@400;500&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and playful but professional: a practice room for future supervisors
+   IDEA the supervision room: two armchairs, an intern who brings a dilemma in a speech bubble, a notebook case file
+   PICTURE illustrated room scene in the hero; on every card and scenario an intern avatar with their line in a speech bubble
+   COLOUR deep ink #1b1340 hero, white ground, six bright category colours (coral, lilac, mint, pink, sun, sky) as full fields with dark ink
+   TYPE Secular One display, Assistant text, Frank Ruhl Libre for the case story, Amatic SC for spoken lines
+   LAYOUT home: hero text + level beside the room scene, colour cards grid, library; scenario: colour band with avatar, notebook beside a question stepper */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d2b);--paper:light-dark(#ffffff,#1c1640);--soft:light-dark(#f5f3ff,#221b4a);--ink:light-dark(#1b1340,#f1eeff);--mute:light-dark(#5d5780,#b4add6);--line:light-dark(#e4e0f5,#30285f);--rule:light-dark(#e4e9fb,#2a2458);--deep:light-dark(#1b1340,#0b0720);--accent:light-dark(#5b3df5,#b9a6ff);--ok:light-dark(#0b8a5b,#5fd3b0);--ok-soft:light-dark(#e2f7ee,#173a30);--bad:light-dark(#d8364f,#ff8aa0);--bad-soft:light-dark(#fde8ec,#3d1a26);--onc:#1b1340}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,'Segoe UI',Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3{font-family:'Secular One',Assistant,sans-serif;font-weight:400;line-height:1.12;margin:0}
+a{color:var(--accent)}
+.hero{background:var(--deep);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px));padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(40px,6vw,68px)}
+.hero h1 span{color:#ffcc4d}
+.lead{margin:12px 0 22px;font-size:19px;color:#dcd6ff;max-width:34em}
+.level{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:18px 20px;display:grid;gap:12px;margin-bottom:clamp(26px,4vw,52px)}
+.lv-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.lv-name{font:400 26px/1.1 'Secular One',sans-serif;color:#ffcc4d}
+.lv-pts{font-weight:700;color:#dcd6ff;white-space:nowrap}
+.bar{height:10px;background:rgba(255,255,255,.14);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9cc8,#ffcc4d);border-radius:10px;transition:width .6s}
+.lv-next{font-size:14px;color:#cfc8f5}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat b{display:block;font:400 30px/1.1 'Secular One',sans-serif;white-space:nowrap}
+.stat span{font-size:14px;color:#cfc8f5}
+.art{position:relative;min-height:400px;align-self:stretch}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.sec{font-size:clamp(28px,3.4vw,36px)}
+.sub{color:var(--mute);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
+.chip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;font:700 15px Assistant,sans-serif;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--cc)}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,292px),1fr));gap:20px}
+.card{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--paper);border:1px solid var(--line);color:inherit;text-decoration:none;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 16px 34px rgba(27,19,64,.16)}
+.scene{background:var(--cc);display:flex;align-items:flex-end;gap:12px;padding:16px 16px 0;min-height:140px;position:relative;overflow:hidden}
+.scene::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.22);left:-50px;top:-70px}
+.scene .av{width:92px;height:92px;flex:none;position:relative}
+.bubble{position:relative;align-self:center;background:#fff;color:#1b1340;border-radius:18px;padding:8px 14px;font:700 23px/1.1 'Amatic SC','Assistant',cursive;margin-bottom:14px;box-shadow:0 4px 0 rgba(27,19,64,.12)}
+.bubble::after{content:'';position:absolute;right:-8px;bottom:14px;border:9px solid transparent;border-left-color:#fff;border-right:0}
+.cbody{padding:16px 20px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
+.tag{display:inline-block;align-self:flex-start;font:800 13px/24px Assistant,sans-serif;color:var(--onc);background:var(--cc);border-radius:999px;padding:0 10px}
+.card h3{font-size:24px;margin-top:6px}
+.who{color:var(--mute);font-size:15px}
+.prog{display:flex;gap:6px;align-items:center;margin-top:auto;padding-top:12px;font-size:14px;color:var(--mute)}
+.prog i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);opacity:.35;flex:none}
+.prog i.on{background:var(--ink);opacity:1}
+.prog span{margin-inline-start:auto;font-weight:700}
+.shero{background:var(--cc);color:var(--onc);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:0}
+.shero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end}
+.crumb{color:var(--onc);text-decoration:none;font-weight:800;display:inline-flex;align-items:center;min-height:44px}
+.crumb:hover{text-decoration:underline}
+.shero h1{font-size:clamp(32px,4.6vw,54px);margin-top:4px}
+.shero .meta2{margin:8px 0 28px;font-weight:600;opacity:.85}
+.sscene{display:flex;align-items:flex-end;gap:16px}
+.sscene .av{width:170px;height:170px;flex:none}
+.sscene .bubble{font-size:clamp(26px,3vw,36px);max-width:15em;padding:12px 20px;margin-bottom:40px}
+.layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.side{position:sticky;top:16px;display:grid;gap:18px}
+.page{position:relative;background-color:var(--paper);background-image:repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px);border:1px solid var(--line);border-radius:6px 16px 16px 6px;padding:32px 74px 32px 26px;line-height:32px;box-shadow:0 14px 34px rgba(27,19,64,.09)}
+.page::before{content:'';position:absolute;top:0;bottom:0;right:58px;width:2px;background:#ff6b6b;opacity:.6}
+.page::after{content:'';position:absolute;right:17px;top:48px;bottom:48px;width:20px;background:radial-gradient(circle,var(--soft) 0 7px,transparent 8px) center/20px 33.33% repeat-y}
+.page .tag{margin:4px 0}
+.page h2{font-size:26px;line-height:32px}
+.page .meta{margin:0 0 32px;color:var(--mute);font-size:15px}
+.story{font:18px/32px 'Frank Ruhl Libre',Georgia,serif;margin:0 0 32px}
+.story:last-child{margin-bottom:0}
+.reads{background:var(--soft);border-radius:18px;padding:18px 20px}
+.reads h3,.lib h3{font:800 16px Assistant,sans-serif;margin:0 0 8px}
+.ref{margin:0 0 12px;font-size:15px;line-height:1.5}
+.ref:last-child{margin:0}
+.ref b{display:block}
+.ref ul{margin:6px 0 0;padding-inline-start:18px;color:var(--mute)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.step{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:800 16px Assistant,sans-serif;cursor:pointer}
+.step.cur{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.step.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.step.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.pts{margin-inline-start:auto;font-weight:800;background:var(--soft);border-radius:999px;padding:7px 16px;white-space:nowrap}
+.q,.chat,.sum{border:1px solid var(--line);border-radius:22px;background:var(--paper);padding:clamp(18px,2.6vw,28px);position:relative}
+.qhead{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:8px}
+.qhead .tag{background:var(--soft);color:var(--ink)}
+.q h3{font:800 21px/1.45 Assistant,sans-serif;margin:0 0 16px}
+.chat h3,.sum h3{font:400 24px/1.2 'Secular One',sans-serif;margin:0 0 12px}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:flex;gap:12px;align-items:flex-start;text-align:right;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:16px/1.55 Assistant,sans-serif;cursor:pointer;min-height:50px;transition:border-color .15s,background .15s,transform .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--soft);transform:translateX(-3px)}
+.opt:disabled{cursor:default}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:15px}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .l{background:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+.why{margin-top:12px;padding:12px 16px;border-radius:14px;border-inline-start:5px solid var(--ok);background:var(--ok-soft);font-size:16px}
+.why.badw{border-color:var(--bad);background:var(--bad-soft)}
+.why b{display:block}
+textarea{display:block;width:100%;min-height:140px;resize:vertical;font:16px/1.6 Assistant,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.btn{min-height:46px;padding:9px 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:800 16px Assistant,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:transform .12s}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.next{margin-inline-start:auto}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.card:focus-visible,.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.step:focus-visible,.crumb:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.keys{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.keys label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:9px 12px;border-radius:12px;background:var(--soft);font-size:16px}
+.keys input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--accent);flex:none}
+.ai{margin-top:14px;padding:16px 18px;border-radius:16px;border:2px solid var(--accent);background:var(--soft);font-size:16px}
+.ai h4{margin:12px 0 2px;font:800 15px Assistant,sans-serif;color:var(--accent)}
+.ai ul{margin:0;padding-inline-start:20px}
+.ai p{margin:0}
+.score{display:flex;gap:5px;align-items:center;font-weight:800}
+.score i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}
+.score i.on{background:var(--accent)}
+.score span{margin-inline-start:6px}
+.wait{display:flex;gap:10px;align-items:center}
+.wait::before{content:'';width:16px;height:16px;border-radius:50%;border:3px solid var(--accent);border-top-color:transparent;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.burst{position:absolute;left:50%;top:50%;pointer-events:none}
+.burst i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--c);animation:burst .8s ease-out forwards}
+@keyframes burst{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.plus{position:absolute;left:18px;top:-12px;font:800 18px Assistant,sans-serif;color:var(--ok);animation:up 1.1s ease-out forwards;pointer-events:none}
+@keyframes up{from{transform:translateY(8px);opacity:0}30%{opacity:1}to{transform:translateY(-22px);opacity:0}}
+.sum{background:var(--cc);color:var(--onc);border:0}
+.sum .big{display:flex;flex-wrap:wrap;gap:12px 30px;margin:0 0 16px}
+.sum .big div{font-size:14px;font-weight:700}
+.sum .big b{display:block;font:400 34px/1.1 'Secular One',sans-serif}
+.sum label{display:block;font-weight:800;margin-bottom:6px}
+.sum textarea{background:#fff;color:#1b1340;border-color:transparent}
+.sum .btn{background:#1b1340;color:#fff;border-color:#1b1340}
+.msgs{display:flex;flex-direction:column;gap:12px;max-height:460px;overflow-y:auto;padding:4px 2px}
+.mrow{display:flex;gap:8px;align-items:flex-end}
+.mrow.them{flex-direction:row-reverse}
+.mrow .av{width:36px;height:36px;flex:none}
+.msg{max-width:82%;padding:9px 14px;border-radius:18px;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg small{display:block;font-size:13px;font-weight:800;opacity:.8}
+.mrow.me .msg{background:var(--ink);color:var(--bg);border-bottom-right-radius:5px}
+.mrow.them .msg{background:var(--cc);color:var(--onc);border-bottom-left-radius:5px}
+.chatin{display:flex;gap:8px;margin-top:14px;align-items:flex-end}
+.chatin textarea{min-height:54px;height:54px}
+.lib{background:var(--soft)}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:22px}
+.lcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.lcard .yr{font:400 15px 'Secular One',sans-serif;color:var(--accent)}
+.lcard h3{font:800 18px/1.4 Assistant,sans-serif;margin:0}
+.lcard .src{font-size:14px;color:var(--mute)}
+.lcard ul{margin:4px 0 0;padding-inline-start:18px;font-size:15px}
+.lcard .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.mini{font:700 13px/26px Assistant,sans-serif;background:var(--cc);color:var(--onc);border-radius:999px;padding:0 10px;text-decoration:none}
+.foot{color:var(--mute);font-size:14px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.foot p{margin:0;max-width:62em}
+.linkbtn{background:none;border:0;color:var(--mute);font:700 14px Assistant,sans-serif;text-decoration:underline;cursor:pointer;min-height:40px}
+.linkbtn.warn{color:var(--bad)}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:relative;top:0}}
+@media(max-height:860px){.side{position:relative;top:0}}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.art{min-height:260px;order:2}.level{margin-bottom:0}.shero .wrap{grid-template-columns:minmax(0,1fr)}.sscene{justify-content:flex-start}.sscene .av{width:120px;height:120px}.sscene .bubble{margin-bottom:28px}}
+@media(max-width:520px){.page{padding:32px 52px 32px 16px}.page::before{right:40px}.page::after{right:11px;width:16px;background-size:16px 33.33%}.msg{max-width:88%}.stat b{font-size:24px}.step{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="app" dir="rtl" lang="he"><header class="band hero"><div class="wrap"><div><h1>סימולטור הדרכה</h1><p class="lead">טוען…</p></div></div></header></div>
+
+<script>
+{
+document.documentElement.dir = 'rtl';
+document.documentElement.lang = 'he';
+
+/* ---------- reading list ---------- */
+const R = {
+ berman:{a:'ברמן, ע׳', y:'1998', t:'הליבון המשותף של יחסי מדריך–מודרך (היבט של הדרכה דינמית)', s:'שיחות'},
+ greenfeld:{a:'גרינפלד, נ׳', y:'2004', t:'אמפתיה בהדרכה', s:'בתוך: וייל וטרליוק (עורכים), הדרכה בפסיכולוגיה חינוכית. משרד החינוך, עמ׳ 43–65'},
+ weil04:{a:'וייל, ג׳', y:'2004', t:'אתיקה בהדרכה בפסיכולוגיה חינוכית', s:'בתוך: וייל וטרליוק (עורכים), הדרכה בפסיכולוגיה חינוכית. משרד החינוך, עמ׳ 347–368'},
+ arzi:{a:'ארזי, ש׳', y:'תשס״ה', t:'הדרכה בפסיכותרפיה של הילד והוריו', s:'בתוך: קרון וירושלמי (עורכים), הדרכה בפסיכותרפיה. מאגנס, עמ׳ 65–94'},
+ davidovich:{a:'דוידוביץ-אפשטיין, ר׳', y:'2016', t:'התהוות העצמי המטפל: אינטימיות, בדידות ואינטגרציה', s:'שיחות, ל׳(3), 249–257'},
+ dorhaim:{a:'דור-חיים, פ׳', y:'2017', t:'חניכה, היוועצות והדרכה: ליווי פסיכולוגים חינוכיים בעת התמחותם המקצועית', s:'פסיכולוגיה עברית', u:'https://www.hebpsy.net/articles.asp?id=3491',
+  ideas:['חניכה היא משפחה רחבה של דרכי למידה מאדם מנוסה: הדרכה, היוועצות, אימון ועבודה משותפת.','שלוש צורות חניכה (בעקבות שון): המחשה, שבה המתמחה צופה; ניסוי משותף, שבו חוקרים ועובדים יחד; וחדר מראות, שבו המתמחה מתבונן בעבודתו מכמה זוויות.','אזהרה מפני סוציאליזציה מואצת, שהופכת את המתחיל לפסיבי ומוחקת את המבט הרענן שלו.','שאלות של משמעות וזהות מקצועית בולטות אצל מתמחים לא פחות מחוסר ניסיון.','הליווי הוא תהליך הדדי, שגם המדריך לומד בו, ומותאם לסגנון ולרקע של המתמחה.']},
+ holland:{a:'הולנד, מ׳', y:'2021', t:'פרדוקס ההדרכה בפסיכותרפיה: ללמוד וללמד אי-ידיעה', s:'פסיכולוגיה עברית', u:'https://www.hebpsy.net/articles.asp?id=4172',
+  ideas:['הפרדוקס: חלק מתפקיד המדריך הוא ללמד את המודרך לשהות באי-ידיעה, דבר שאי אפשר ללמד ישירות.','היצמדות לתשובה נכונה, לנהלים או לאבחנות עלולה לחסום חשיבה על הילד. תיאוריה היא מפה, לא השטח.','כדאי שהמדריך יזהה את הדחף שלו לתת ידע, ויבדוק אם הדחף משרת את המודרך או את עצמו.','מעבר משאלה קונקרטית לשאלה על מה שקורה במודרך וביחסים (מנטליזציה).','ידע פורמלי עדיין לגיטימי: מדובר באיזון בין ידיעה לאי-ידיעה.']},
+ weil08:{a:'וייל, ג׳ (עורך)', y:'2008', t:'פסיכולוגיה חינוכית בחברה רב-תרבותית', s:'משרד החינוך, מחלקת הפרסומים'},
+ nashef:{a:'נאשף, י׳ ובר-חנין, ת׳', y:'2008', t:'ההקשר החברתי-פוליטי ביחסי מטפל–מטופל ומדריך–מודרך בדיאדה היהודית-ערבית', s:'בתוך: וייל (עורך), פסיכולוגיה חינוכית בחברה רב-תרבותית, פרק 8, עמ׳ 127–148'},
+ shefi13:{extra:true, a:'פורום הפסיכולוגים החינוכיים במגזר החרדי, שפ״י', y:'2013', t:'עבודת הפסיכולוג החינוכי במגזר החרדי: קווים מנחים', s:'משרד החינוך, אגף פסיכולוגיה בשפ״י', u:'https://meyda.education.gov.il/files/shefi/psihologia/haredi.pdf',
+  ideas:['הפסיכולוג נכנס לטריטוריה של מקבל השירות, ועליו להתאים את דרך העבודה המערבית שלו לתרבות שבה הוא עובד.','קשה להבחין בין הסתייגות אידיאולוגית מאיש מקצוע מעולם אחר לבין התנגדות על רקע פסיכולוגי, כמו חרדה.','התייעצות עם הרב מקובלת. הרבנים מתייחסים לאופן השאלה ולמידע שמובא בפניהם, ולכן חשוב לצייד את ההורים בחוות דעת.','מסירת מידע שלילי על ילד או משפחה עלולה להיחשב רכילות ולשון הרע. הסבר על התועלת ועל הסודיות מקל על כך.','עמדת „הלומד הזהיר״: איש מקצוע עם ידע, שמבקש ללמוד על הקהילה ומזמין תיקון.','הדרכה שמבינה את הפער התרבותי, וחניכה של פסיכולוג ותיק, חיוניות כדי למנוע ניכור ושחיקה.']},
+ podisuk:{extra:true, a:'פודיסוק רייזנר, ר׳', y:'2020', t:'„אל תדאגי, בסוף יהיה שלום״: יחסי מטפל-מטופל משני עמים', s:'בין המילים, גיליון 17', u:'https://www.smkb.ac.il/media/d0mf0zcs/gilyon-17-2020-rinat.pdf',
+  ideas:['תיאור טיפול של מטפלת יהודייה בילדה ערבייה-פלסטינית על רקע הסכסוך, דרך העברה והעברה נגדית אתנו-תרבותית.','בתחילת הקשר: היענות יתר, „ילדה טובה״ והתכחשות להבדלים. בהמשך: חשדנות ובדיקה חוזרת אם המטפלת באמת מבינה.','בעיני המטופלת המטפלת מייצגת גם את הצד החזק בסכסוך, ויחסי הכוח האלה נכנסים לחדר.','ענווה תרבותית וכשירות תרבותית: מודעות ל„משקפיים״ התרבותיים של המטפל, ידע ומיומנויות.','המטפלת השתמשה בהיסטוריה המשפחתית שלה (הגירה ושואה) כגשר לאמפתיה, והצער שהראתה פתח מקום לכאב של הילדה.']},
+ weiss:{a:'וייס, א׳', y:'2020', t:'מה הקטע שלו? על המשגה טיפולית', s:'פוסט בבלוג של המחבר'}
+};
+
+/* ---------- scenarios ---------- */
+const S = [
+{id:'empty', rd:['berman','greenfeld'], av:{h:'long',hc:'#6b3e26',sk:'#f1c6a2',sh:'#5b3df5'}, title:'ההדרכה הריקה', cat:'ברית הדרכתית', lvl:'בסיסי', intern:'רותם', meta:'מתמחה שנה ב׳ בשפ״ח עירוני',
+ story:['רותם מגיעה בזמן לכל פגישה, מנומסת ונעימה. אבל זו הפגישה השלישית ברציפות שבה היא לא מביאה חומר: אין מקרה להציג, אין דוח לעבור עליו ואין שאלה.','כששואלים אותה על מה תרצה לדבר, היא מחייכת ואומרת שהכול בסדר, מספרת בקצרה על בית הספר ומחכה. בשבוע שעבר סיפרה הרכזת שרותם מתקשה מול הצוות באחד מבתי הספר שלה.'],
+ quote:'האמת שהכול די בסדר, אין משהו מיוחד להביא.',
+ persona:'את חרדה מאוד מהערכה ומרגישה שהמדריך בודק אותך כל הזמן. בבית ספר אחד המנהלת מבטלת את דברייך מול הצוות, ואת מתביישת להביא את זה. בהתחלה את מתחמקת ואומרת שהכול בסדר.',
+ opener:'היי, אז... האמת שגם השבוע לא היה משהו מיוחד. הכול די רגוע.',
+ qs:[
+ {t:'mc', q:'זו הפגישה השלישית ברציפות בלי חומר. מה הצעד הראשון המתאים ביותר?', o:[
+  {x:'לשקף בסקרנות ובלי שיפוט את הדפוס, ולשאול מה קורה לה עם ההדרכה בתקופה הזו.', ok:true, why:'הדפוס עצמו הוא החומר. שיקוף לא שיפוטי פותח שיחה משותפת על היחסים בהדרכה ומזמין את רותם להביא את מה שקשה לה להביא.'},
+  {x:'לקבוע כלל ברור ומוסכם: מעכשיו רותם שולחת חומר כתוב יום לפני כל פגישה, כדי לתת לה מבנה.', why:'מבנה חשוב, אבל כצעד ראשון זו תגובה לסימפטום. כלל כזה עלול להגביר את החרדה ולהשאיר את מה שמתחת לדפוס בלי מענה.'},
+  {x:'לעדכן את אחראית ההתמחות על הדפוס, כדי שתהיה תמונה מלאה וגיבוי אם הקושי יימשך.', why:'מוקדם מדי. עוד לא נעשה ניסיון להבין את הדפוס עם רותם עצמה, ופנייה לגורם מעריך עלולה לפגוע באמון.'},
+  {x:'לנצל את הזמן הפנוי ללמידה שימושית, כמו הערכה דינמית, כך שרותם תצא מכל פגישה עם משהו.', why:'הזמן ינוצל, אבל זו הימנעות משותפת: המדריך והמתמחה מסכימים בשקט לא לגעת במה שקורה ביניהם.'}]},
+ {t:'mc', q:'בסוף הפגישה רותם אומרת: „אני מרגישה שכל דבר שאני מביאה נבדק ומקבל ציון.״ מה המשפט הזה מבטא בעיקר?', o:[
+  {x:'התנגדות להדרכה, שמעידה כנראה על קושי אישי עמוק שכדאי להפנות לטיפול.', why:'קפיצה מהירה לפתולוגיה. חרדת הערכה שכיחה מאוד בקרב מתמחים, ואינה מעידה בהכרח על קושי אישי.'},
+  {x:'חרדת הערכה, שקשורה לכך שהמדריך גם תומך בה וגם מעריך אותה.', ok:true, why:'זה מתח מובנה בהדרכה. כדאי לדבר עליו בגלוי: מה נכנס להערכה ומה לא, ואיך אפשר להביא טעויות בבטחה.'},
+  {x:'חשש שיתגלו פערים בידע שלה, ולכן היא לא מביאה חומר שאפשר לבדוק.', why:'ייתכן שיש גם קושי מקצועי, אבל המשפט שלה עוסק ביחסים ובביטחון, ושם כדאי להתחיל.'},
+  {x:'ניסיון עקיף לגרום למדריך להוריד את הדרישות ולהקל עליה בהערכה.', why:'פירוש חשדני. הוא מתעלם מהחשיפה האמיצה של רותם ועלול לסגור אותה.'}]},
+ {t:'open', q:'נסחו את המשפטים שבהם תפתחו את הפגישה הבאה עם רותם.', keys:['שיקוף לא שיפוטי של הדפוס (שלוש פגישות בלי חומר)','סקרנות לגבי המשמעות: עומס, חרדת הערכה, חוסר אמון או קושי שמביך להביא','לקיחת אחריות על החלק של המדריך ביחסים','חזרה לחוזה ההדרכה ולמטרות המשותפות','הזמנה מפורשת להביא גם טעויות וקשיים']}
+ ]},
+
+{id:'parallel', rd:['berman'], av:{h:'short',hc:'#2b1d14',sk:'#d9a27a',sh:'#ff8a65'}, title:'מה שקורה שם, קורה גם כאן', cat:'תהליך מקביל', lvl:'מתקדם', intern:'איתי', meta:'מתמחה שנה א׳, עובד בשני בתי ספר יסודיים',
+ story:['איתי מתאר בכעס אם שמבטלת שוב ושוב פגישות הדרכת הורים, תמיד ברגע האחרון ותמיד עם הסבר משכנע.','באותו חודש איתי ביטל שתי פגישות הדרכה, והגיע לשלישית באיחור של רבע שעה עם התנצלות משכנעת. בזמן שהוא מדבר, המדריך מרגיש עצבנות וחוסר סבלנות כלפיו.'],
+ quote:'היא אומרת שהיא רוצה עזרה, אבל בפועל היא לא שם.',
+ persona:'אתה עמוס מאוד, מרגיש שאתה לא מספיק, ומתבייש בביטולים שלך. אתה כועס על האם שמבטלת ולא מבחין בדמיון להתנהגות שלך בהדרכה. אם המדריך מאשים אותך אתה מתגונן ומסביר. אם הוא סקרן ורך, אתה מתחיל להודות שגם לך קשה להגיע ולהתחייב.',
+ opener:'סליחה על האיחור, היה פקק מטורף. בכל מקרה, אני חייב לספר על האמא הזאת. היא שוב ביטלה.',
+ qs:[
+ {t:'mc', q:'איך כדאי להבין את מה שקורה?', o:[
+  {x:'איתי עמוס ולא מחויב מספיק להתמחות, וזה ניכר גם מול ההורים וגם בהדרכה.', why:'ייתכן, אבל ההסבר הזה מתעלם מהדמיון הבולט בין מה שהוא מתאר לבין מה שקורה בהדרכה.'},
+  {x:'צירוף מקרים. כדאי להתמקד בטכניקות שיגבירו את המחויבות של האם.', why:'טכניקות חשובות, אבל ויתור על ההבנה הדינמית מחמיץ את ההזדמנות הלימודית המרכזית.'},
+  {x:'תהליך מקביל: מה שקורה בין האם לאיתי משתחזר ביחסים בין איתי למדריך.', ok:true, why:'הביטולים, ההסברים המשכנעים והתסכול מופיעים בשתי המערכות. אפשר להשתמש בתחושות שמתעוררות בהדרכה כמידע על המקרה.'},
+  {x:'הביטולים החוזרים הם סימן שהאם עצמה זקוקה לטיפול אישי.', why:'השאלה כאן היא לא אבחון האם, אלא מה איתי יכול ללמוד על החוויה שלה מתוך מה שקורה לו.'}]},
+ {t:'mc', q:'איך כדאי להשתמש בהבנה הזו בפגישה עם איתי?', o:[
+  {x:'לפרש לו מיד, בפתיחת הפגישה: „אתה עושה לי בדיוק מה שהיא עושה לך.״', why:'אולי הפרשנות נכונה, אבל בעיתוי ובניסוח כאלה היא תיחווה כהאשמה ותעורר התגוננות. לתובנה על תהליך מקביל עדיף להגיע יחד.'},
+  {x:'לא להזכיר את זה, ולהשתמש בהבנה רק כדי לכוון את החשיבה שלכם על האם.', why:'זה בטוח, אבל מוותר על כלי מרכזי בהדרכה ועל ההזדמנות של איתי להבין את האם מבפנים.'},
+  {x:'להנחות אותו להציב לאם גבול ברור: עוד ביטול אחד בלי הודעה מראש, והתהליך נסגר.', why:'לפעמים צריך גבולות, אבל צעד כזה מתוך כעס משחזר את הדינמיקה במקום להבין אותה.'},
+  {x:'לשאול מה עובר עליו כשקשה לו להגיע, ולבדוק יחד אם זה עוזר להבין את האם.', ok:true, why:'כך איתי מגלה את הקשר בעצמו. מתוך החוויה שלו (עומס, אשמה, הסברים) הוא יכול לפתח אמפתיה לאם ולשנות את העמדה שלו מולה.'}]},
+ {t:'open', q:'מה תביאו מהמקרה הזה להדרכה שלכם על ההדרכה?', keys:['העצבנות כלפי איתי כמידע, ולא רק כתגובה אישית','הבחנה בין מה ששייך לכם לבין מה שמגיע מהמקרה','שלוש השכבות: אם ומתמחה, מתמחה ומדריך, מדריך והמדריך שלו','תכנון איך ומתי להעלות את זה עם איתי','מחשבה על העומס של איתי ועל גבולות ההתמחות']}
+ ]},
+
+{id:'report', rd:['weil04'], av:{h:'bun',hc:'#1f1a17',sk:'#e8b993',sh:'#0b8a5b'}, title:'הסוד של יונתן', cat:'אתיקה וחוק', lvl:'דחוף', intern:'מאיה', meta:'מתמחה שנה ב׳, אחראית על בית ספר יסודי',
+ story:['חמש דקות לפני סוף הפגישה מאיה מוסיפה, כמעט בדרך אגב, שיונתן, תלמיד כיתה ד׳, סיפר לה לפני שבוע שאבא שלו „מרביץ עם חגורה כשהוא עצבני״.','היא לא דיווחה. היא לא רצתה להרוס את הקשר עם המשפחה, שסוף סוף התחילה לשתף פעולה, ויונתן ביקש ממנה לא לספר.'],
+ quote:'הוא ביקש ממני לא לספר לאף אחד.',
+ persona:'את נאמנה מאוד ליונתן ולמשפחה. את יודעת שיש חובת דיווח, אבל שכנעת את עצמך שזה „לא בטוח מספיק״. את מפחדת שהמדריך יכעס ושזה יפגע בהערכה שלך. אם המדריך נוזף, את נבהלת ומצטדקת. אם הוא ברור אבל תומך, את מסוגלת לדבר על הפחד.',
+ opener:'אה, ועוד משהו קטן לפני שנסיים... זה כנראה כלום, אבל יונתן אמר לי משהו בשבוע שעבר.',
+ qs:[
+ {t:'mc', q:'מה עושים עכשיו?', o:[
+  {x:'נותנים למאיה לחשוב על זה עד הפגישה הבאה, כדי שתגיע להחלטה בעצמה.', why:'חובת הדיווח אינה נתונה לשיקול דעת ואינה יכולה לחכות. כבר עבר שבוע, והילד עלול להיות בסכנה.'},
+  {x:'מבהירים שיש חובת דיווח, ומדווחים יחד איתה עוד היום לפקיד/ת הסעד או למשטרה.', ok:true, why:'כשיש יסוד סביר לחשוב שקטין נפגע בידי האחראי עליו, פסיכולוגים חייבים לדווח (סעיף 368ד לחוק העונשין). עדיף לדווח יחד עם מאיה ולא במקומה: זו למידה מקצועית, והיא תמשיך את הקשר עם יונתן.'},
+  {x:'מבקשים ממנה לברר קודם בעדינות עם ההורים, כדי לא לדווח על סמך משפט אחד של ילד.', why:'בירור מול מי שחשוד בפגיעה, לפני דיווח, עלול לסכן את הילד ולפגוע בחקירה. זה לא התפקיד שלה.'},
+  {x:'מדווחים בעצמכם עוד היום, בלי לערב את מאיה, כדי לחסוך ממנה את הקושי ולשמור על הקשר שלה עם המשפחה.', why:'הדיווח ייעשה, אבל מאיה תפספס למידה חיונית, והקשר שלה עם יונתן ומשפחתו ינוהל בלעדיה.'}]},
+ {t:'mc', q:'המידע עלה רק בחמש הדקות האחרונות. מה חשוב לבחון ביחסי ההדרכה?', o:[
+  {x:'אם בטוח לה להביא טעויות להדרכה, ואיך המדריך תורם לכך.', ok:true, why:'הסתרת מידע משמעותי שכיחה בהדרכה ולרוב קשורה לפחד מהערכה. משפטים שנאמרים „ביד על הדלת״ הם לרוב סימן שקשה להביא משהו.'},
+  {x:'אם מאיה אחראית ובשלה מספיק להמשיך בהתמחות, ואם צריך לעדכן את אחראית ההתמחות.', why:'אולי השאלה תעלה בהמשך, אבל כרגע היא מוקדמת ומסיטה את המבט מהיחסים.'},
+  {x:'אם כדאי לשנות את מבנה הפגישה, למשל לפתוח כל פגישה בשאלה על מקרים דחופים.', why:'פתרון טכני שמחמיץ את המשמעות. הבעיה איננה הזמן, אלא מה מרגיש בטוח להביא.'},
+  {x:'אם מאיה מנסה, גם אם לא במודע, להעביר את האחריות למדריך ברגע שאין זמן לדון בזה.', why:'פרשנות חשדנית שהתיאור לא תומך בה. סביר יותר שמדובר בפחד ובבושה.'}]},
+ {t:'open', q:'איך תדברו עם מאיה על כך שלא דיווחה, בלי לשבור אותה?', keys:['הכרה בדילמה ובנאמנות שלה לילד ולמשפחה','עמדה ברורה וחד-משמעית לגבי החובה החוקית','סקרנות לגבי מה עצר אותה (פחד, חוסר ידע, הזדהות)','הבחנה בין טעות מקצועית לכישלון אישי','תכנון משותף: איך לדבר עם יונתן על הדיווח ואיך ללוות את המשפחה','תיעוד והתייעצות עם האחראים בשירות']},
+ ]},
+
+{id:'principal', rd:['dorhaim'], av:{h:'buzz',hc:'#2a2420',sk:'#c58c62',sh:'#ffcc4d'}, title:'המנהלת רוצה אבחון עד יום חמישי', cat:'עבודה מערכתית', lvl:'בינוני', intern:'יוסף', meta:'מתמחה שנה א׳, אחראי על בית ספר יסודי גדול',
+ story:['המנהלת עצרה את יוסף במסדרון: „תעשה לו כבר אבחון. אנחנו חייבים להעביר אותו לחינוך מיוחד לפני הוועדה.״ מדובר בתלמיד כיתה ב׳ עם התפרצויות זעם.','יוסף הבטיח לה תאריך. הוא עוד לא פגש את ההורים, לא ראה את הילד בכיתה ולא דיבר עם המחנכת. בהדרכה הוא רוצה לדעת רק באיזו סוללת מבחנים כדאי להשתמש.'],
+ quote:'באיזו סוללה כדאי לי להשתמש?',
+ persona:'אתה רוצה מאוד לרצות את המנהלת ולהוכיח שאתה מועיל לבית הספר. אתה חושש שאם תסרב תאבד את מעמדך. אתה רואה בזה שאלה טכנית. כשהמדריך שואל שאלות פתוחות, אתה מתחיל להבין את הלחץ שהיית בו.',
+ opener:'יש לי שאלה טכנית מהירה: המנהלת צריכה אבחון עד חמישי. באיזו סוללה כדאי לי להשתמש?',
+ qs:[
+ {t:'mc', q:'מה הבעיה המרכזית במצב?', o:[
+  {x:'לוח הזמנים צפוף מדי לאבחון מקיף, ויוסף צריך לבקש לדחות את המועד.', why:'נכון, אבל זה סימפטום. גם בלי מגבלת זמן, הבעיה העיקרית נשארת.'},
+  {x:'המנהלת חרגה מסמכותה כשהכתיבה לפסיכולוג מה לעשות, וצריך לעדכן את מנהל/ת השירות.', why:'מנקודת המבט שלה הלחץ מובן. תלונה תפגע ביחסי העבודה ותחמיץ את הלמידה של יוסף.'},
+  {x:'יוסף נענה לדרישה לפני שהוגדרו שאלת ההפניה, התפקיד שלו והסכמת ההורים.', ok:true, why:'פסיכולוג חינוכי עובד מתוך שאלה מקצועית מוגדרת ובשיתוף ההורים. בלי אלה האבחון משרת החלטה שכבר התקבלה, ולא את הילד. הקושי לסרב למנהלת מוכר מאוד אצל מתמחים בכניסה למערכת.'},
+  {x:'אבחון פסיכולוגי אינו תנאי להעברה לחינוך מיוחד, ולכן אין צורך לבצע אותו.', why:'הכללה לא מדויקת. השאלה איננה אם לאבחן, אלא למה, בשביל מי ובאיזה תהליך.'}]},
+ {t:'mc', q:'יוסף מבקש: „אולי פשוט תדברו אתם עם המנהלת?״ מה עדיף?', o:[
+  {x:'כן. למדריך יש יותר סמכות וניסיון מול מנהלים, וכך זה ייפתר מהר ובלי חיכוך.', why:'זה ייפתר מהר, אבל יחליש את מעמדו של יוסף בבית הספר וילמד אותו שבמצבים קשים מישהו אחר נכנס במקומו.'},
+  {x:'לא. זה התפקיד שלו בבית הספר, וההתמודדות לבד היא חלק חשוב מהלמידה.', why:'זה משאיר מתמחה בשנה א׳ לבד מול לחץ מערכתי. תמיכה והכנה הן חלק מתפקיד המדריך.'},
+  {x:'לקבוע מיד פגישה משולשת עם המנהלת, כדי שיוסף ילמד מקרוב איך מנהלים שיחה כזו.', why:'פגישה משולשת יכולה להתאים בהמשך, אבל רק אחרי שיוסף מגבש עמדה ומוביל בעצמו.'},
+  {x:'לא. לעזור לו לבנות עמדה ולחזור למנהלת בעצמו, עם גיבוי אם יהיה צורך.', ok:true, why:'כך מתחזקים הסמכות המקצועית של יוסף והקשר שלו עם בית הספר, והמדריך נשאר רשת ביטחון ולא מחליף.'}]},
+ {t:'open', q:'איך תעזרו ליוסף לחשוב על התפקיד שלו מול המנהלת?', keys:['הגדרת שאלת ההפניה: מה בעצם רוצים לדעת, ולמה','שיתוף ההורים והסכמה מדעת','הבנת המצוקה של הצוות והמנהלת (עבודה מערכתית)','ייצוג טובת הילד, כולל תצפית בכיתה','מענה מקצועי שאינו רק „לא״: הצעה לתהליך חלופי','עיבוד הצורך של יוסף לרצות']}
+ ]},
+
+{id:'brother', rd:['davidovich','berman'], av:{h:'bob',hc:'#b5651d',sk:'#f3cfb0',sh:'#7cc8ff'}, title:'זה מזכיר לי את אח שלי', cat:'העברה נגדית', lvl:'מתקדם', intern:'דנה', meta:'מתמחה שנה ב׳, עובדת בחטיבת ביניים',
+ story:['דנה עובדת עם עידו, בן 13 עם ADHD, שנדחה חברתית ומקבל עונשים רבים. בשבועות האחרונים היא דורשת מהמורים התאמות בטון חריף, ושתי מחנכות כבר התלוננו עליה.','בהדרכה היא מתחילה לבכות ומספרת שעידו מזכיר לה את אחיה הקטן, שהיה בדיוק כמוהו.'],
+ quote:'הוא היה בדיוק ככה, ואף אחד לא עזר לו.',
+ persona:'את מזדהה מאוד עם עידו בגלל אחיך. את מרגישה שהמורים אכזריים ושאת היחידה שמגינה עליו. את נבוכה שבכית בהדרכה. אם המדריך מתחיל לחקור את המשפחה שלך, את נבוכה ונסגרת. אם הוא מקשר בעדינות לעבודה עם עידו, את מצליחה להתבונן.',
+ opener:'סליחה, אני לא יודעת מה קרה לי. כל הסיפור הזה עם המחנכות פשוט מוציא אותי מדעתי.',
+ qs:[
+ {t:'mc', q:'דנה בוכה. מה התגובה המתאימה?', o:[
+  {x:'להכיל, ולקשר בעדינות בין החוויה שלה לבין העמדה שלה מול עידו והמורים.', ok:true, why:'זו העברה נגדית שאפשר לעבוד איתה. המטרה היא שדנה תבין איך הסיפור שלה צובע את העבודה, ותוכל לבחור עמדה מקצועית.'},
+  {x:'לברר איתה את היחסים עם אחיה ועם המשפחה, כי בלי להבין את המקור קשה לעבוד עם ההשפעה.', why:'כך ההדרכה הופכת לטיפול. החומר האישי רלוונטי להדרכה במידה שהוא משפיע על העבודה המקצועית.'},
+  {x:'לתת לה רגע להירגע, ואז לחזור לתכנון מול המורים, כדי לא להפוך את ההדרכה לטיפול.', why:'זה מחמיץ את מה שמניע את הקושי. בלי לגעת בהזדהות, אותה דינמיקה תחזור.'},
+  {x:'להציע להעביר את עידו למתמחה אחר, כדי להגן גם על דנה וגם על הקשר עם המחנכות.', why:'צעד חריף ומוקדם שעלול להיחוות כעונש ומחמיץ את הלמידה. הזדהות איננה סיבה אוטומטית להעברה.'}]},
+ {t:'mc', q:'מתי מתאים להציע לדנה לשקול טיפול אישי?', o:[
+  {x:'כבר עכשיו, כתנאי להמשך העבודה עם עידו, כדי לשמור על הילד ועל המקצועיות.', why:'התניה כזו הופכת את ההדרכה למקום מאיים ופוגעת באמון.'},
+  {x:'אף פעם. טיפול אישי הוא החלטה שלה, והמדריך לא אמור להתערב בה.', why:'המדריך אחראי לאיכות העבודה ולרווחת המתמחה. הצעה עדינה לטיפול היא חלק לגיטימי מהתפקיד.'},
+  {x:'רק אם המחנכות יגישו תלונה רשמית, כי אז ברור שיש השפעה ממשית על העבודה.', why:'זה קריטריון מערכתי ולא מקצועי. ההחלטה צריכה לנבוע מהבנת מה שקורה לדנה ולעבודה שלה.'},
+  {x:'כשחומר אישי חוזר ומשפיע על העבודה, בעדינות, כהמלצה ולא כתנאי.', ok:true, why:'כך נשמר הגבול בין הדרכה לטיפול, האוטונומיה של דנה מכובדת, וההשפעה על העבודה נלקחת ברצינות.'}]},
+ {t:'open', q:'נסחו מה תגידו לדנה עכשיו, כשהיא בוכה.', keys:['תיקוף הרגש, בלי להיבהל','נרמול: תגובות אישיות הן חלק מהעבודה','קישור לעבודה: איך ההזדהות משפיעה על העמדה מול המורים','שמירה על הגבול בין הדרכה לטיפול','חזרה לשאלה מה עידו צריך מדנה עכשיו']}
+ ]},
+
+{id:'feedback', rd:['weil04','dorhaim'], av:{h:'curly',hc:'#3b2416',sk:'#e5b38c',sh:'#ff9cc8'}, title:'המשוב שאף אחד לא רוצה לתת', cat:'הערכה ומשוב', lvl:'בינוני', intern:'עומר', meta:'מתמחה שנה ב׳, לקראת הערכה שנתית',
+ story:['עומר אהוב על הצוותים, מצחיק ונעים בהדרכה. אבל בדוחות האבחון שלו חוזרות שגיאות: ציונים שלא תואמים לטבלאות, ומסקנות שלא נובעות מהנתונים. בדוח האחרון נקבעה „לקות למידה״ על סמך מבחן אחד.','בעוד חודש צריך לכתוב לו הערכה שנתית, ויש נטייה לרכך: הוא עוד ילמד, וחבל לקלקל את האווירה.'],
+ quote:'נו, איך הדוח? יצא טוב, לא?',
+ persona:'אתה בטוח בעצמך ורגיל לשמוע מחמאות. אתה לא מודע לחומרת השגיאות. כשאתה מקבל ביקורת כללית אתה מהנהן ומשנה נושא בהומור. כשאתה מקבל דוגמאות קונקרטיות אתה נבהל קצת, ואז מתחיל לשאול איך להשתפר.',
+ opener:'נו, קראתם את הדוח של שירה? אני חושב שהפעם הוא ממש יצא טוב.',
+ qs:[
+ {t:'mc', q:'מה הגישה הנכונה?', o:[
+  {x:'לרכך את ההערכה השנתית, כי עומר עוד ילמד, והיחסים הטובים הם התנאי ללמידה.', why:'ריכוך פוגע בעומר, שלא ילמד, ובילדים ובמשפחות שמקבלים את הדוחות. למדריך יש גם תפקיד של שומר סף.'},
+  {x:'לכתוב את הביקורת בהערכה בצורה מפורטת והוגנת, ולתת לעומר לקרוא ולהגיב.', why:'הערכה שמפתיעה את המתמחה היא כשל של ההדרכה. שום דבר בהערכה המסכמת לא אמור להיות חדש.'},
+  {x:'לתת משוב ספציפי עם דוגמאות כבר עכשיו, ולבנות יחד תכנית שיפור לפני ההערכה.', ok:true, why:'משוב טוב הוא קונקרטי, מתוזמן ומכוון לשיפור. כך גם ההערכה תהיה הוגנת וצפויה.'},
+  {x:'לשאול את עומר מה הוא חושב על הדוח, ולחכות שיזהה את הטעויות בעצמו.', why:'השגיאות חוזרות, כלומר הוא לא מזהה אותן. המתנה רק מקבעת אותן.'}]},
+ {t:'mc', q:'למה מדריכים רבים נמנעים ממשוב ביקורתי?', o:[
+  {x:'כי משוב ביקורתי פוגע במוטיבציה יותר משהוא משפר ביצועים.', why:'להפך: משוב ספציפי ומכבד הוא מהכלים היעילים ביותר בהדרכה.'},
+  {x:'מחשש לפגוע ביחסים או לצאת „הרעים״, ומאי-נוחות עם הכוח שבתפקיד המעריך.', ok:true, why:'זה קושי מוכר, במיוחד אצל מדריכים חדשים, ושווה להביא אותו להדרכה על ההדרכה.'},
+  {x:'כי בשנים הראשונות עדיף לחזק את הביטחון של המתמחה ולדחות ביקורת.', why:'ההתמחות היא בדיוק המקום לקבל משוב ולהשתפר.'},
+  {x:'כי ההערכה היא באחריות האחראי על ההתמחות, והמדריך מתמקד בתמיכה.', why:'המשוב השוטף נמצא בלב תפקיד המדריך.'}]},
+ {t:'open', q:'כתבו את המשוב שתיתנו לעומר על הדוחות.', keys:['פתיחה בחוזקה אמיתית ולא שבלונית','דוגמאות קונקרטיות מהדוחות','ההשלכות על הילד ועל המשפחה','ציפיות ברורות ותכנית שיפור עם מועד בדיקה','בדיקה מה עומר הבין ואיך הרגיש','כנות לגבי ההשפעה על ההערכה']},
+ ]},
+
+{id:'boundaries', rd:['weil04'], av:{h:'long',hc:'#e0b062',sk:'#f5d2b5',sh:'#5fd3b0'}, title:'בקשת חברות', cat:'גבולות ויחסים כפולים', lvl:'בסיסי', intern:'שירן', meta:'מתמחה שנה א׳, גרה באותו יישוב',
+ story:['שירן שלחה בקשת חברות באינסטגרם, ובסוף הפגישה הזמינה למסיבת יום ההולדת שלה. „יהיו שם כמה אנשים מהשירות.״','שירן והמדריך גרים באותו יישוב קטן, והילדים של שניהם באותו גן. הם נפגשים לפעמים באסיפות הורים.'],
+ quote:'יהיה ממש כיף אם תבואו!',
+ persona:'את חמה וחברותית ומרגישה שהיחסים עם המדריך מצוינים. לא חשבת על המשמעות של הבקשה. אם המדריך דוחה אותך בקרירות, את נעלבת. אם הוא מסביר בחום, את מבינה ואפילו מוקלת.',
+ opener:'אז מה, ראיתם את ההזמנה? יהיה ממש נחמד אם תבואו!',
+ qs:[
+ {t:'mc', q:'מה עושים עם הבקשה וההזמנה?', o:[
+  {x:'מאשרים ומגיעים לזמן קצר. ביישוב קטן ממילא נפגשים, ויחסים חמים מחזקים את ההדרכה.', why:'חום חשוב, אבל קשר חברתי לצד תפקיד מעריך יוצר יחסים כפולים שקשה לנהל ועלולים לפגוע בשני הצדדים.'},
+  {x:'לא מאשרים ולא מגיעים, בלי להתייחס לזה בפגישה, כדי לא להביך אותה.', why:'התעלמות תיחווה כדחייה ותשאיר את הנושא פתוח.'},
+  {x:'מדברים איתה בחום על יחסים כפולים. לא מאשרים את הבקשה ולא מגיעים.', ok:true, why:'זה מכבד את הקשר ומלמד את שירן משהו חשוב על גבולות, שתזדקק לו גם מול מטופלים ובתי ספר.'},
+  {x:'מבקשים להעביר את שירן למדריך שלא גר ביישוב, כדי למנוע יחסים כפולים מראש.', why:'תגובה מוגזמת למצב שאפשר לנהל בשיחה.'}]},
+ {t:'mc', q:'בשבוע שאחרי השיחה אתם פוגשים את שירן באסיפת הורים בגן. מה עושים?', o:[
+  {x:'נמנעים ממנה ככל האפשר באסיפה, כדי לשמור על הגבול שדיברתם עליו ולא לבלבל אותה.', why:'הימנעות מלאכותית מביכה את שניכם ומשדרת שהקשר נעשה מסוכן. גבול לא אומר ריחוק.'},
+  {x:'מנצלים את ההזדמנות לשיחה קצרה על המקרים שלה, כי ממילא נפגשתם.', why:'שיחה מקצועית במקום ציבורי פוגעת בסודיות ומטשטשת את המסגרת של ההדרכה.'},
+  {x:'מתייעצים קודם עם ועדת האתיקה, כדי לקבל הנחיה מסודרת למפגשים כאלה.', why:'זה מוגזם למצב יומיומי שאפשר לנהל בשיקול דעת. התייעצות עם המדריך שלכם מספיקה.'},
+  {x:'מתנהגים בטבעיות ובנימוס, כהורים, בלי לדבר על עבודה.', ok:true, why:'ביישוב קטן מפגשים הם בלתי נמנעים. גבול טוב מאפשר נוכחות טבעית בתפקיד ההורה, בלי להפוך את המפגש לשיחת הדרכה או לחברות.'}]},
+ {t:'open', q:'איך תעלו את הנושא בפגישה הבאה?', keys:['פתיחות וחום, בלי האשמה','הכרה בכך שביישוב קטן מפגשים הם בלתי נמנעים','הסבר על חוסר הסימטריה ועל תפקיד ההערכה','הסכמה משותפת על כללים (מפגשים בגן, רשתות חברתיות)','בדיקה מה הבקשה מבטאת עבור שירן','התייעצות עם המדריך שלכם']}
+ ]},
+
+{id:'tellme', rd:['dorhaim','holland'], av:{h:'bun',hc:'#8a4b2a',sk:'#f0c4a0',sh:'#b9a6ff'}, title:'רק תגידו לי מה להגיד', cat:'שלבי התפתחות', lvl:'בסיסי', intern:'נועה', meta:'מתמחה שנה א׳, חודש שלישי בשירות',
+ story:['נועה מגיעה לכל פגישה עם רשימת שאלות מסודרת. כמעט כל שאלה נגמרת ב„מה בדיוק להגיד?״: מה להגיד להורים של ילד עם הצטאות, איך לנסח המלצה, מה לענות לגננת.','כשמחזירים לה את השאלה היא נלחצת ואומרת שהיא באמת לא יודעת, ובגלל זה היא שואלת.'],
+ quote:'אני באמת לא יודעת, בגלל זה אני שואלת.',
+ persona:'את חרוצה, חרדה ומפחדת לטעות מול הורים. את רוצה תסריט מדויק. כשהמדריך מחזיר שאלה בלי תמיכה, את נלחצת. כשהוא נותן מבנה ואז שואל מה את חושבת, את מעיזה להציע רעיון.',
+ opener:'הכנתי שש שאלות. הראשונה: מחר יש לי פגישה עם ההורים של אלה, שיש לה הצטאות. מה בדיוק אני אומרת להם?',
+ qs:[
+ {t:'mc', q:'לפי מודלים התפתחותיים של הדרכה (למשל IDM של סטולטנברג), מה נכון לעשות עם נועה?', o:[
+  {x:'לתת מבנה וכלים קונקרטיים, ובהדרגה להזמין אותה לנסח בעצמה ולתת לה משוב.', ok:true, why:'בשלב הראשון מבנה ותמיכה מאפשרים למידה. העצמאות נבנית בהדרגה, עם משוב על הניסיונות שלה.'},
+  {x:'לא לענות ישירות ולהחזיר לה כל שאלה, כדי שתלמד לסמוך על השיפוט שלה.', why:'מתמחים בתחילת הדרך זקוקים למבנה. נסיגה של המדריך מגבירה חרדה ותלות.'},
+  {x:'לכתוב איתה תסריט מלא לכל פגישה עם הורים, עד שתרגיש בטוחה מספיק לאלתר.', why:'זה מרגיע לטווח קצר, אבל מקבע תלות ולא מאפשר לה לפתח שיקול דעת מקצועי.'},
+  {x:'להפנות אותה לספרות מקצועית ולמדריכי שיחה, ולדון בהם יחד בפגישה הבאה.', why:'ספרות חשובה, אבל היא לא מחליפה ליווי ותרגול של ניסוח עצמאי.'}]},
+ {t:'mc', q:'בשאלה על ההצטאות נועה אומרת: „אין לי הרבה מה להציע להם חוץ מטבלת מדבקות.״ מה כדאי לעשות?', o:[
+  {x:'לתת לה רשימת המלצות מבוססות להורים, כדי שתגיע לפגישה בביטחון ועם משהו מעשי.', why:'היא תצא עם תשובה, אבל השאלה מה קורה לילד ולמשפחה תישאר סגורה.'},
+  {x:'לעבור איתה מ„מה להגיד״ ל„מה קורה כאן״: מה ההצטאות אולי מבטאות, ומה ההורים חווים.', ok:true, why:'כשהשאלה עוברת מ„מה להגיד״ ל„מה קורה כאן״, נפתח מקום לחשיבה טיפולית. הידע הפורמלי נשאר כלי, לא תחליף להבנה.'},
+  {x:'להמליץ שהמשפחה תפנה קודם לרופא הילדים, כדי לשלול סיבה רפואית.', why:'בדיקה רפואית יכולה להיות חלק מהתהליך, אבל היא לא פוטרת את נועה מלחשוב על הילד ועל ההדרכה להורים.'},
+  {x:'להרגיע אותה שטבלת מדבקות היא התערבות מקובלת, ושזה מספיק לפגישה הראשונה.', why:'אולי חלק מהתשובה, אבל זה מחזק את האשליה שיש פתרון אחד נכון ומוכן.'}]},
+ {t:'open', q:'תכננו רצף של שלוש פגישות הדרכה שיקדם את העצמאות של נועה.', keys:['הדרגתיות: ממבנה מלא לניסוח עצמאי','משחק תפקידים של פגישה עם הורים','בחירה בין חלופות לפני ניסוח פתוח','משוב ספציפי על הניסיונות שלה','הכרה בחרדה ונרמול שלה, כולל אי-הידיעה','מטרה מוגדרת שאפשר לבדוק']}
+ ]},
+
+{id:'culture', rd:['shefi13','weil08'], av:{h:'short',hc:'#5a3a22',sk:'#f2c9a6',sh:'#ff8a65'}, title:'ההורים מכחישים', cat:'רגישות תרבותית', lvl:'מתקדם', intern:'גיל', meta:'מתמחה שנה ב׳, עובד בתלמוד תורה ובבית ספר לבנות בקהילה חרדית',
+ story:['גיל המליץ להורים של מנחם, בן 9, לפנות להערכה נוירולוגית בגלל קשיי קשב וויסות. ההורים הקשיבו בנימוס, אמרו שהם צריכים „לשאול את הרב״, ומאז לא חזרו אליו. גם המשגיח בתלמוד התורה נמנע למסור לו מידע על המשפחה.','בסיכום שכתב גיל נאמר: „ההורים מכחישים את הקושי ואינם משתפים פעולה.״ בהדרכה הוא מתוסכל ושוחק, ותוהה אם בכלל מתאים לו לעבוד שם.'],
+ quote:'אני מנסה לעזור לילד, והם פשוט לא רוצים לשמוע.',
+ persona:'אתה חילוני ומרגיש זר בקהילה. אתה משוכנע שההורים פוגעים בילד מתוך בורות, ורואה בפנייה לרב התחמקות. אתה לא מכיר את המשמעות של אבחנה בקהילה ואת החשש מרכילות. אתה מרגיש דחוי ושחוק. כשהמדריך מאשים אותך בדעות קדומות, אתה נעלב. כשהוא שואל בסקרנות ממה ההורים אולי חוששים, ומכיר בכמה קשה להיות זר, אתה מתחיל לחשוב.',
+ opener:'אני ממש מתוסכל. נתתי להם המלצה ברורה והם הלכו לשאול את הרב. אז בשביל מה אני שם?',
+ qs:[
+ {t:'mc', q:'גיל מתאר את ההורים כ„מכחישים״. מה המוקד המרכזי בהדרכה?', o:[
+  {x:'לעזור לגיל לנסח את ההמלצה בצורה משכנעת יותר, עם הסבר מפורט על הסיכונים לילד אם לא יאובחן.', why:'שכנוע בלי הבנה מעמיק את הפער ומחזק את תחושת ההורים שלא מבינים אותם.'},
+  {x:'לבחון עם גיל את ההנחות שלו: האם זו התנגדות פסיכולוגית, או הסתייגות מאיש מקצוע מבחוץ?', ok:true, why:'בעולם המקצועי שלנו נוטים לפרש אי-שיתוף פעולה כחרדה או כהתנגדות. הקווים המנחים של שפ״י לעבודה במגזר החרדי מזהירים שקשה להבחין בין השתיים. „מכחישים״ מתאר כאן אולי יותר את החוויה של גיל מאשר את המשפחה.'},
+  {x:'לכבד את עמדת ההורים כבחירה תרבותית לגיטימית, ולסגור את ההפניה עד שיפנו מחדש.', why:'זה ויתור על הילד. כבוד לתרבות לא פוטר את הפסיכולוג מאחריות מקצועית.'},
+  {x:'לפנות בעצמכם לרב ולשכנע אותו.', why:'זה עוקף את גיל ואת ההורים. קשר עם הסמכות הרבנית חשוב, אבל בהסכמת ההורים ובהובלת גיל.'}]},
+ {t:'mc', q:'ההורים רוצים „לשאול את הרב״. מה כדאי שגיל יעשה?', o:[
+  {x:'להסביר להם שזו החלטה מקצועית ולא הלכתית, ולבקש שלא יערבו את הרב.', why:'זה מעמיד את ההורים בין שתי סמכויות ומבטיח שהפסיכולוג יפסיד. התייעצות עם הרב היא חלק מקובל ולגיטימי מקבלת החלטות בקהילה.'},
+  {x:'לחכות. אם ההורים ירצו, הם יחזרו.', why:'המתנה סבילה משאירה את הילד בלי מענה ואת ההורים בלי מידע שיעזור להם ולרב להחליט.'},
+  {x:'לפנות לרב בלי לעדכן את ההורים, כדי לחסוך זמן.', why:'פנייה בלי הסכמה פוגעת בסודיות ובאמון, ועלולה להיחוות כעקיפה של ההורים.'},
+  {x:'לכבד את ההתייעצות, ולצייד את ההורים בחוות דעת כתובה שיוכלו להביא לרב.', ok:true, why:'לפי הקווים המנחים של שפ״י, הרבנים מתייחסים לאופן השאלה ולמידע שמובא בפניהם, ולכן חשוב לצייד את הפונים לרב בחוות דעת. כך גיל הופך מגורם זר לשותף בתהליך.'}]},
+ {t:'mc', q:'גיל אומר: „אני מרגיש שם זר ודחוי, אולי אני לא מתאים.״ מה המדריך יכול לתת לו?', o:[
+  {x:'להכיר בקושי, לעזור לו לאמץ עמדה של „לומד זהיר״, ולשקול חניכה של פסיכולוג ותיק במגזר.', ok:true, why:'הקווים המנחים של שפ״י רואים בהדרכה שמבינה את הפער התרבותי, וברגישות לקושי, דבר חיוני, וממליצים על חניכה כדי להקל על ניכור, חרדה ושחיקה.'},
+  {x:'להרגיע אותו שעם הזמן יתרגל.', why:'נרמול לבדו לא נותן לו כלים, ומשאיר אותו לבד עם תחושת הניכור.'},
+  {x:'להציע לו לבקש מעבר לבית ספר ממלכתי.', why:'אולי בהמשך, אבל כהצעה ראשונה זה מוותר על הלמידה ומאשר את התחושה שהבעיה היא בקהילה.'},
+  {x:'להסביר לו שהוא צריך לדרוש מהצוות יותר כבוד למקצוע.', why:'הפסיכולוג הוא נותן שירות בטריטוריה של מקבל השירות. ציפייה להכרה מלאה בסמכותו רק תגביר את התסכול.'}]},
+ {t:'open', q:'אילו שאלות תשאלו את גיל כדי לעזור לו לראות את המשפחה אחרת?', keys:['ממה ההורים אולי חוששים (תיוג, רכילות, השלכות על המשפחה)','מה הם כן רואים כקושי ומה מעסיק אותם','האם זו התנגדות פסיכולוגית או הסתייגות מגורם חיצוני','איך להכין חוות דעת שההורים יוכלו להביא לרב','מה הוא מרגיש כזר בקהילה, ואיך זה משפיע על העמדה שלו','עמדת „הלומד הזהיר״ והמיקום התרבותי של המדריך עצמו']}
+ ]},
+
+{id:'dyad', rd:['podisuk','nashef'], av:{h:'long',hc:'#1c1512',sk:'#d4a07a',sh:'#ffcc4d'}, title:'השתיקה אחרי החדשות', cat:'הקשר חברתי-פוליטי', lvl:'מתקדם', intern:'סמאח', meta:'מתמחה שנה ב׳, עובדת בבתי ספר יהודיים וערביים',
+ story:['בשבועות שאחרי אירוע ביטחוני קשה, סמאח מגיעה להדרכה שקטה ומדברת רק על עניינים טכניים. המדריך יהודי, ואף אחד מהם לא הזכיר את מה שקרה.','היא מספרת בקצרה ששמעה בחדר המורים של בית ספר יהודי הערה כללית על „הם״, ומיד עוברת לנושא אחר. כששואלים איך זה היה לה, היא עונה בחיוך קצר.'],
+ quote:'זה בסדר, אני רגילה.',
+ persona:'את מתמחה ערבייה, מקצועית ומוכשרת. אחרי האירועים את מרגישה מבודדת ונזהרת בכל מילה בסביבה יהודית, גם בהדרכה. את לא בטוחה שהמדריך היהודי באמת רוצה לשמוע. אם המדריך מתעלם או ממהר לנושאים טכניים, את נשארת מנומסת וסגורה. אם הוא פותח את הנושא בעדינות, מכיר בכוח ובהקשר ולא מתגונן, את מתחילה לשתף בהדרגה.',
+ opener:'הבאתי את הדוח של התלמיד מכיתה ה׳. רציתי לעבור על ההמלצות.',
+ qs:[
+ {t:'mc', q:'מה האחריות של המדריך במצב הזה?', o:[
+  {x:'לחכות שסמאח תעלה את הנושא בעצמה, כדי לא לכפות עליה שיחה פוליטית ולכבד את הגבולות שהיא מציבה.', why:'נשמע מכבד, אבל ביחסים לא סימטריים השתיקה של המדריך משדרת שהנושא אסור. האחריות לפתוח את הדלת מוטלת על מי שמחזיק ביותר כוח.'},
+  {x:'להסביר לסמאח שבהדרכה משאירים את הפוליטיקה בחוץ, כדי ששתי הדעות יוכלו להרגיש בטוחות.', why:'ההפרדה הזו אינה אפשרית: החוויה של סמאח בבתי הספר היא חלק מהעבודה המקצועית שלה.'},
+  {x:'לפתוח את הנושא בעדינות, ולהשאיר לה את הבחירה כמה לשתף.', ok:true, why:'ההקשר החברתי-פוליטי נוכח בחדר ההדרכה גם כשלא מדברים עליו. מדריך שמזמין את השיחה, מכיר בעמדה שלו ולא מתגונן מאפשר לשניהם לעבוד גם עם מה שקשה.'},
+  {x:'להציע לה לעבור למדריך ערבי.', why:'זה יכול להיות רלוונטי אם היא מבקשת, אבל כהצעה ראשונה זה מוותר על הקשר ומעביר את הקושי במקום לעבוד איתו.'}]},
+ {t:'mc', q:'סמאח עונה: „זה בסדר, אני רגילה.״ מה כדאי לשמוע במשפט הזה?', o:[
+  {x:'שהנושא באמת לא מטריד אותה, ואפשר להמשיך.', why:'ייתכן, אבל „אני רגילה״ מתאר לרוב הסתגלות לפגיעה חוזרת, ולא היעדר פגיעה.'},
+  {x:'שהיא מגזימה כדי לקבל תשומת לב.', why:'פרשנות מבטלת שמשחזרת בדיוק את החוויה שהיא מתארת.'},
+  {x:'שצריך לפנות מיד למנהלת בית הספר בעניין המורה.', why:'אולי בהמשך ובהסכמתה, אבל קפיצה לפעולה עוקפת את מה שסמאח עצמה חווה ורוצה.'},
+  {x:'אולי היענות יתר, ואולי בדיקה אם בטוח לדבר על זה איתו.', ok:true, why:'בספרות על העברה אתנו-תרבותית (קומאס-דיאז, כפי שמובאת אצל פודיסוק רייזנר) מתוארים היענות יתר והתכחשות להבדלים כדפוס שכיח בתחילת קשר בין שני צדדים של פער תרבותי ולאומי. מה שהמדריך יעשה עכשיו ילמד את סמאח מה אפשר להביא להדרכה.'}]},
+ {t:'mc', q:'כמה פגישות אחר כך סמאח אומרת בכעס: „בשבילכם אנחנו תמיד חשודים.״ איך כדאי להגיב?', o:[
+  {x:'להבהיר בכנות שהמדריך אישית לא חושב כך, כדי שסמאח תדע שהיא לא חשודה בעיניו.', why:'תגובה מתגוננת מעבירה את המוקד לרגשות של המדריך, ומאשרת לסמאח שאי אפשר לדבר כאן על הכעס.'},
+  {x:'לא להתגונן: להתעניין בכעס ולראות בו שלב בבדיקת האמון.', ok:true, why:'פודיסוק רייזנר מתארת איך חשדנות וכעס הופיעו אחרי שלב של היענות, כשהמטופלת בדקה שוב ושוב אם המטפלת באמת מבינה. כשהמטפלת „עמדה במבחן״, הקשר העמיק. אותו היגיון יכול לחול על יחסי הדרכה.'},
+  {x:'לחזור לנושא המקצועי כדי לא להסלים.', why:'הימנעות שוב מסמנת שהנושא אסור, בדיוק כשסמאח העזה להביא אותו.'},
+  {x:'להציע לה מדריך אחר שיבין אותה יותר.', why:'זה עלול להיחוות כדחייה ברגע של חשיפה, ומוותר על העבודה עם מה שעלה ביניכם.'}]},
+ {t:'open', q:'נסחו איך תפתחו את הנושא בפגישה.', keys:['פתיחה יזומה של המדריך, בעדינות ובלי לחץ','הכרה במצב ובמה שהוא עשוי לעורר אצל שניכם','הכרה במיקום של המדריך כיהודי ובפער הכוחות (ענווה תרבותית)','שאלה על ההשפעה על העבודה בבתי הספר (ההערה בחדר המורים)','השארת הבחירה בידיה כמה לשתף','נכונות לשמוע גם כעס, בלי להתגונן או להצדיק','שימוש זהיר בחוויה האישית של המדריך כגשר לאמפתיה, בלי להשוות או לבטל']}
+ ]},
+
+{id:'formulation', rd:['weiss','holland','arzi'], av:{h:'curly',hc:'#24170f',sk:'#c99470',sh:'#5b3df5'}, title:'יש לו ADHD או לא?', cat:'המשגה', lvl:'בינוני', intern:'אור', meta:'מתמחה שנה ב׳, עובד עם ילדים והוריהם',
+ story:['המורה ביקשה מאור „לבדוק אם לאלון יש ADHD״. אלון בן 8, מתקשה להתרכז ומתפרץ בכיתה. אור הביא להדרכה שאלונים, מבחנים, תצפיות ועשרות פרטים, ובדרך אגב הזכיר שההורים נפרדו בתחילת השנה.','כששואלים מה לדעתו קורה לאלון, הוא נבוך. ההורים והמורה מחכים לתשובה בשבוע הבא.'],
+ quote:'רק תגידו לי: יש לו או אין לו?',
+ persona:'אתה מתמחה חרוץ שאוסף הרבה מידע אבל מתקשה לחבר אותו לתמונה אחת. אי-ודאות מלחיצה אותך, ואתה רוצה תשובה סגורה מהמדריך. אם המדריך נותן אבחנה מוכנה, אתה מרוצה. אם הוא שואל שאלות שעוזרות לחבר את הפרטים, אתה מתלבט ובהדרגה מנסח השערה משלך, וגם נזכר בפרידה של ההורים.',
+ opener:'הבאתי את כל החומר על אלון. יש פה המון, אבל אני צריך לדעת: יש לו ADHD או לא?',
+ qs:[
+ {t:'mc', q:'מה המטרה העיקרית בהדרכה הזו?', o:[
+  {x:'לעבור איתו על הנתונים ולתת לו את האבחנה הסבירה, כדי שיהיה לו מה להגיד.', why:'אור יקבל תשובה, אבל לא ילמד לחשוב על מקרה, ויחזור לשאול גם בפעם הבאה.'},
+  {x:'לשלוח אותו לאסוף עוד מידע מהבית ומהכיתה, כדי שהמסקנה תהיה מבוססת.', why:'יש לו כבר הרבה מידע. איסוף נוסף הוא לרוב דרך להימנע מהאי-ודאות שבניסוח השערה.'},
+  {x:'לעזור לאור לבנות המשגה: השערת עבודה שמחברת את הפרטים להבנה של אלון.', ok:true, why:'המשגה הופכת אוסף פרטים לסיפור שאפשר לבדוק ולשנות. היא מכוונת את ההתערבות גם בלי ודאות מלאה.'},
+  {x:'להפנות את אלון להערכה פסיכיאטרית, כי שאלת ה-ADHD דורשת אבחנה רפואית.', why:'הפניה יכולה להיות חלק מהתהליך, אבל היא לא מחליפה את ההבנה הפסיכולוגית שאור צריך לבנות.'}]},
+ {t:'mc', q:'אור לחוץ כי „אין לו תשובה״ להורים ולמורה. איך כדאי להתייחס לזה?', o:[
+  {x:'לעזור לו לשהות באי-הידיעה, ולהציג השערה זהירה ותכנית לבדוק אותה.', ok:true, why:'שאלה סגורה כמו „יש או אין״ עלולה להסיט את המבט מהעולם הרגשי של הילד, למשל מהפרידה. היכולת להחזיק אי-ידיעה היא חלק מהזהות המקצועית.'},
+  {x:'לעבוד איתו באינטנסיביות השבוע, כדי שיגיע לפגישה עם תשובה ודאית.', why:'הבטחה שקשה לעמוד בה, שמחזקת את האמונה שפסיכולוג טוב יודע הכול.'},
+  {x:'לדחות את הפגישה עם ההורים בשבועיים, עד שהתמונה תהיה ברורה יותר.', why:'זה דוחה את הלחץ במקום לעבוד איתו, ומשאיר את ההורים בלי מענה.'},
+  {x:'להצטרף לפגישה עם ההורים, כדי שאור ירגיש מגובה וילמד מקרוב.', why:'זה פותר את הרגע אבל מחליש את מעמדו של אור מול ההורים.'}]},
+ {t:'open', q:'אילו שאלות תשאלו את אור כדי לעזור לו לבנות המשגה של אלון?', keys:['מה הסיפור שהפרטים מספרים יחד, ומה בולט מעליהם','מתי הקשיים התחילו ומה השתנה סביב זה (הפרידה)','מה ההתנהגות עושה עבור אלון ועבור המשפחה, ומה מקיים אותה','מה אור מרגיש מול אלון ומול ההורים, ומה זה מלמד על המקרה','השערות חלופיות ואיך לבדוק אותן','איך לשתף את ההורים ואת המורה בהשערה ובתכנית']}
+ ]},
+
+{id:'goodbye', rd:['holland'], av:{h:'bob',hc:'#3a2a20',sk:'#efc19c',sh:'#ff9cc8'}, title:'מותר לשלוח לו וואטסאפ?', cat:'אי-ידיעה', lvl:'בינוני', intern:'הדס', meta:'מתמחה שנה ב׳, מסיימת טיפול בבית ספר יסודי',
+ story:['הדס מסיימת טיפול של שנה עם רון, תלמיד כיתה ה׳, שנקשר אליה מאוד. בפגישות האחרונות הוא שואל אם היא תמשיך לבוא לבית הספר, ומבקש את מספר הטלפון שלה.','בהדרכה הדס מביאה רשימת שאלות קונקרטיות: אם מותר לשלוח לו הודעה אחרי הסיום, כמה פגישות פרידה לעשות ומה להגיד להורים. המדריך מרגיש דחף חזק לענות על הכול מיד.'],
+ quote:'רק תגידו לי מה הכלל: מותר או אסור?',
+ persona:'את קשורה מאוד לרון ומרגישה אשמה על הפרידה. קל לך יותר לדבר על נהלים מאשר על העצב שלך. אם המדריך עונה רק על השאלות הטכניות, את מרגישה הקלה וממשיכה לשאלה הבאה ברשימה. אם הוא שואל בעדינות מה הפרידה עושה לך, את מתרגשת ומתחילה לדבר על האשמה ועל החשש שרון ירגיש נטוש.',
+ opener:'הכנתי שלוש שאלות על הסיום עם רון. קודם כול: מותר לי לשלוח לו וואטסאפ אחרי שנסיים?',
+ qs:[
+ {t:'mc', q:'המדריך מרגיש דחף חזק לענות מיד על כל השאלות. מה כדאי לעשות עם הדחף הזה?', o:[
+  {x:'לענות על השאלות בקצרה ובבהירות, כי הן אמיתיות ודחופות, ואז לראות מה נשאר.', why:'השאלות ייענו, אבל ייתכן שהתשובות ישרתו בעיקר את הצורך של המדריך להיות מועיל, ויסגרו את מה שהדס באמת מתמודדת איתו.'},
+  {x:'לשים לב לדחף, ולבדוק אם הוא משרת את הדס או את הצורך של המדריך להיות מועיל.', ok:true, why:'הדחף לתת ידע הוא מידע. לפעמים השאלה הקונקרטית מכסה על משהו רגשי, ותשובה מהירה מחמיצה אותו.'},
+  {x:'לא לענות על השאלות הטכניות, ולשאול במקום זאת מה היא מרגישה לקראת הסיום.', why:'לא כל שאלה קונקרטית היא הגנה, ויש כאן גם שאלה אתית אמיתית. סירוב גורף ישאיר את הדס בלי מסגרת.'},
+  {x:'להפנות אותה לנוהל השירות לגבי סיום טיפול, ולעבור עליו יחד.', why:'נוהל חשוב, אבל לבדו הוא לא עוזר לה לעבד את הפרידה ולהכין את רון לסיום.'}]},
+ {t:'mc', q:'ומה עם השאלה על הוואטסאפ עצמה?', o:[
+  {x:'להבהיר את הגבול המקצועי, ואז לחשוב איתה על הקושי של שניהם להיפרד.', ok:true, why:'כך הדס מקבלת גם מסגרת ברורה וגם מקום לחשוב על הפרידה. מכאן אפשר לתכנן סיום מסודר שכולל את ההורים.'},
+  {x:'לאשר הודעה אחת או שתיים אחרי הסיום, כדי שרון לא ירגיש נטוש בבת אחת.', why:'קשר פרטי בוואטסאפ עם ילד שהיה בטיפול מטשטש גבולות, ועלול לפגוע בפרידה עצמה ובקשר עם ההורים.'},
+  {x:'לומר לה שזו החלטה שלה, כי היא מכירה את רון ואת המשפחה טוב מכולם.', why:'זו שאלה של גבולות מקצועיים ולא של העדפה אישית. המדריך אחראי לתת לה מסגרת.'},
+  {x:'לשאול מה היא מרגישה לקראת הסיום, ולחכות שתגיע לתשובה בעצמה.', why:'עבודה רגשית חשובה, אבל השארת שאלה אתית בלי תשובה מבלבלת. אפשר לעשות את שני הדברים.'}]},
+ {t:'open', q:'נסחו מה תגידו להדס אחרי השאלה הראשונה שלה.', keys:['הכרה בשאלה ובקשר החזק עם רון','גבול מקצועי ברור לגבי קשר אחרי הסיום','מעבר מהשאלה הקונקרטית למה שהפרידה מעוררת אצלה','חשיבה על החוויה של רון ועל החשש מנטישה','תכנון סיום מסודר עם רון ועם ההורים','שקיפות של המדריך לגבי הדחף שלו לתת תשובות, אם מתאים']}
+ ]},
+
+{id:'quiet', rd:['dorhaim'], av:{h:'short',hc:'#6e6e6e',sk:'#e9bb94',sh:'#7cc8ff'}, title:'המתמחה שמסכים עם הכול', cat:'חניכה וזהות מקצועית', lvl:'בינוני', intern:'ניר', meta:'מתמחה שנה א׳, היה מורה חמש שנים',
+ story:['ניר מגיע לכל פגישה, מקשיב, מהנהן ורושם. הוא מאמץ את המונחים של המדריך כמעט מילה במילה ולא מביע עמדה משלו. בבית הספר הוא בעיקר מלווה את הפסיכולוגית הוותיקה ויושב בשקט בישיבות.','קל להדריך אותו. אבל כששואלים אותו מה הוא חושב, הוא מסתפק בתשובה קצרה וחוזר לרשום.'],
+ quote:'אני עוד לא יודע מספיק כדי שתהיה לי דעה.',
+ persona:'היית מורה מצליח, וכאן אתה מרגיש שאתה לא יודע כלום. אתה מאמץ את השפה של המדריך כדי להיות „בסדר״. בבית הספר אתה רואה דברים שהוותיקים מפספסים, למשל את הלחץ של המורים, אבל לא מעז להגיד. אם המדריך שואל מה אתה רואה מתוך הניסיון שלך כמורה, אתה מתעורר ומתחיל לשתף.',
+ opener:'כמו שדיברנו בפעם שעברה, ניסיתי להסתכל על זה דרך הדינמיקה במערכת. זה ממש עזר.',
+ qs:[
+ {t:'mc', q:'מה הסכנה העיקרית בדפוס הזה?', o:[
+  {x:'אין סכנה ממשית: מתמחה שמקשיב, לומד ומאמץ את השפה המקצועית מתקדם כמו שצריך.', why:'הקשבה חשובה, אבל כשהמתחיל רק מאמץ את שפת המדריך, הוא מאבד את המבט הרענן שלו ואת תחושת ההשפעה.'},
+  {x:'ייתכן שניר לא מוצא את מקומו, וכדאי לבדוק איתו אם המעבר מהוראה היה נכון.', why:'מסקנה מהירה וחסרת בסיס. פסיביות מובנת בשלב הכניסה למקצוע.'},
+  {x:'חיברות מהיר מדי: ניר מאמץ את השפה המקצועית, אבל נעשה פסיבי וחסר השפעה.', ok:true, why:'חיברות מהיר מדי מחליש את ההשתתפות הפעילה של המתחיל. הניסיון שלו כמורה והמבט החדש שלו הם משאב שהולך לאיבוד.'},
+  {x:'ניר מתנגד להדרכה באופן סמוי: ההסכמה המלאה היא דרך להימנע ממפגש אמיתי.', why:'פרשנות אפשרית אבל רחוקה. סביר יותר שמדובר בחשש ובתחושת „מתחיל״.'}]},
+ {t:'mc', q:'בבית הספר ניר רק צופה בעבודה של הפסיכולוגית הוותיקה. מה הצעד הבא בליווי שלו?', o:[
+  {x:'להמשיך בצפייה עוד כמה חודשים, עד שירגיש מוכן ויבקש בעצמו תפקיד.', why:'צפייה (המחשה) מתאימה להתחלה, אבל כשהיא נמשכת זמן רב היא מקבעת את הפסיביות.'},
+  {x:'לתת לו להוביל לבד ישיבת צוות, כדי שיגלה שהוא מסוגל ויבנה ביטחון.', why:'„לקפוץ למים״ מתאים לחלק מהמתמחים, אבל למתחיל שמרגיש חסר ידע זו עלולה להיות חוויית כישלון.'},
+  {x:'לבנות לו תכנית קריאה ממוקדת, כדי שירגיש שיש לו מספיק ידע לפני שהוא פועל.', why:'עוד ידע לא יפתור את תחושת חוסר ההשפעה. הוא צריך התנסות.'},
+  {x:'לתכנן איתו ועם הוותיקה התערבות משותפת, למשל ייעוץ לצוות, שבה יש לו תפקיד פעיל.', ok:true, why:'מעבר מהמחשה לניסוי משותף נותן לניר חוויה של עשייה והשפעה, בביטחון של עבודה משותפת. אחר כך אפשר להוסיף התבוננות עצמית על העבודה (חדר מראות).'}]},
+ {t:'open', q:'איך תזמינו את ניר להביא את נקודת המבט שלו להדרכה?', keys:['שאלה פתוחה על מה שהוא רואה ושהוותיקים אולי מפספסים','שימוש בניסיון שלו כמורה כמשאב','אתגור המובן מאליו, כולל עמדות של המדריך','הכרה בתחושת המתחיל ונרמול שלה','הדדיות: גם המדריך לומד ממנו','משימה קונקרטית שבה יש לו תפקיד פעיל']}
+ ]},
+
+{id:'meaning', rd:['dorhaim','davidovich'], av:{h:'long',hc:'#9c4a1a',sk:'#f4cdb0',sh:'#5fd3b0'}, title:'בשביל מה אני פה?', cat:'חניכה וזהות מקצועית', lvl:'בינוני', intern:'ליאת', meta:'מתמחה שנה ב׳, אחראית על שלושה בתי ספר',
+ story:['ליאת עובדת היטב ומגישה דוחות בזמן. אבל בפגישה האחרונה אמרה שהיא מרגישה כמו „מכונת אבחונים לוועדות״: רוב הזמן היא ממלאת טפסים ורצה בין ישיבות.','היא שואלת אם זה מה שתעשה כל הקריירה, ומספרת שחברה מהלימודים עברה לעבוד בקליניקה פרטית.'],
+ quote:'נכנסתי למקצוע כדי לעזור לילדים, לא כדי למלא טפסים.',
+ persona:'את מתמחה מוכשרת שמרגישה שחיקה ואובדן משמעות, ושוקלת בשקט לעזוב את הפסיכולוגיה החינוכית. אם המדריך ממהר להרגיע או נותן טיפים לניהול זמן, את מרגישה שלא הבינו אותך. אם הוא מתעניין במה שנתן לך משמעות בעבר ובמה שאת רוצה, את מתחילה לחשוב על דרכים לעבוד אחרת.',
+ opener:'אני לא יודעת אם זה נושא להדרכה, אבל אני ממש לא בטוחה שאני במקום הנכון.',
+ qs:[
+ {t:'mc', q:'איך כדאי להתייחס לדברים של ליאת?', o:[
+  {x:'לעזור לה לבנות סדרי עדיפויות וכלים לניהול זמן, כדי שיישאר מקום לעבודה טיפולית.', why:'אולי יעזור בהמשך, אבל זה עונה על העומס ומחמיץ את שאלת המשמעות.'},
+  {x:'להתייחס ברצינות לשאלת המשמעות, ולחקור איתה מה נותן לה ערך בעבודה.', ok:true, why:'שאלות של משמעות וזהות בולטות אצל מתמחים לא פחות מחוסר ניסיון, והן נושא לגיטימי ומרכזי בהדרכה.'},
+  {x:'להרגיע אותה שזו תחושה שכיחה מאוד בשנה ב׳, ושהיא בדרך כלל עוברת עם הניסיון.', why:'נרמול יכול לעזור, אבל לבדו הוא מבטל את החוויה הייחודית שלה.'},
+  {x:'להציע לה לדבר על זה עם אחראית ההתמחות, שאחראית על השיבוץ ועל הגדרת התפקיד.', why:'זהות מקצועית ומשמעות הן בלב ההדרכה, במיוחד בהתמחות.'}]},
+ {t:'mc', q:'כשליאת מספרת על החברה שעברה לקליניקה פרטית, המדריך מרגיש עקיצה ודחף לשכנע אותה להישאר. מה לעשות עם זה?', o:[
+  {x:'לשתף אותה במה שהפסיכולוגיה החינוכית נתנה לו לאורך השנים, כדי לאזן את התמונה.', why:'זה מחזיר את המוקד לצורך של המדריך להצדיק את הבחירה שלו, וליאת עלולה להרגיש שלא שומעים אותה.'},
+  {x:'להסכים איתה שבקליניקה יש יותר עבודה טיפולית, כדי שתרגיש שהיא לא לבד.', why:'הזדהות מהירה סוגרת את החקירה ומוותרת על מה שהתפקיד החינוכי יכול לתת לה.'},
+  {x:'לא להגיב לעניין החברה, ולחזור לדבר על מה שקורה בבתי הספר שלה.', why:'הימנעות משאירה בצד את השאלה החשובה, ואולי מגינה בעיקר על המדריך.'},
+  {x:'לזהות שהתגובה שייכת לו, ולהשאיר את השאלה פתוחה עבורה.', ok:true, why:'השאלה של ליאת נוגעת גם בזהות המקצועית של המדריך, ולכן התגובה שלו מובנת. כשהוא מזהה אותה, הוא יכול לחקור איתה את השאלה בלי לנסות להכריע במקומה. זה גם נושא טוב להדרכה על ההדרכה.'}]},
+ {t:'open', q:'אילו שאלות תשאלו את ליאת כדי לחקור יחד את שאלת המשמעות?', keys:['מה משך אותה למקצוע ומה היא קיוותה למצוא','רגעים בעבודה שבהם כן הרגישה משמעות','מה בתפקיד אפשר לעצב אחרת (ייעוץ, טיפול, עבודה עם צוות)','הקשר בין העומס לבין אובדן המשמעות','איך המדריך עצמו מתמודד עם שאלות כאלה (בזהירות)','חיבור לזהות המקצועית שלה כפסיכולוגית חינוכית']}
+ ]}
+];
+
+/* ---------- state ---------- */
+const K = 'supervision-sim-v1';
+let st = {a:{}, r:{}};
+try { const v = JSON.parse(localStorage.getItem(K) || 'null'); if (v && v.a) st = {a:v.a, r:v.r || {}}; } catch (e) {}
+const save = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} };
+
+const app = document.getElementById('app');
+const L = 'אבגד';
+const PAL = ['#ff8a65','#b9a6ff','#5fd3b0','#ff9cc8','#ffcc4d','#7cc8ff'];
+const CATS = [...new Set(S.map(s => s.cat))];
+const colorOf = cat => PAL[CATS.indexOf(cat) % PAL.length];
+const LEVELS = [[0,'מוסמכים בתחילת הדרך'],[60,'מדריכים בהתהוות'],[160,'מדריכים מיומנים'],[280,'מדריכים של מדריכים']];
+let sample = null, aiOff = false, filter = 'הכול', cur = null, qi = 0, resetArm = false, avN = 0;
+const chats = {};
+
+const qid = (s, i) => s.id + '-' + i;
+const ans = id => st.a[id] || (st.a[id] = {});
+const isDone = (q, a) => !!a && (q.t === 'mc' ? a.c != null : !!(a.checked || a.ai));
+const doneCount = s => s.qs.filter((q, i) => isDone(q, st.a[qid(s, i)])).length;
+const findQ = id => { const k = id.lastIndexOf('-'); const s = S.find(x => x.id === id.slice(0, k)); return [s, +id.slice(k + 1)]; };
+const aiReady = () => !!sample && !aiOff;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function qPts(q, a) {
+  if (!a) return 0;
+  if (q.t === 'mc') return a.c != null && q.o[a.c] && q.o[a.c].ok ? (a.retried ? 5 : 10) : 0;
+  const k = a.showKeys ? Math.round((a.checks || []).length / q.keys.length * 10) : 0;
+  return Math.max(k, a.ai ? a.ai.score * 2 : 0);
+}
+const scenPts = s => s.qs.reduce((n, q, i) => n + qPts(q, st.a[qid(s, i)]), 0);
+function totals() {
+  let total = 0, done = 0, pts = 0, scen = 0;
+  S.forEach(s => { const d = doneCount(s); if (d === s.qs.length) scen++; total += s.qs.length; done += d; pts += scenPts(s); });
+  return {total, done, pts, scen, max: total * 10};
+}
+function level(p) {
+  let i = 0; LEVELS.forEach((l, j) => { if (p >= l[0]) i = j; });
+  const next = LEVELS[i + 1];
+  return {name: LEVELS[i][1], next: next && next[1], need: next ? next[0] - p : 0, pct: next ? Math.round((p - LEVELS[i][0]) / (next[0] - LEVELS[i][0]) * 100) : 100};
+}
+
+/* ---------- drawings ---------- */
+function avatar(a, bg) {
+  const id = 'av' + (avN++);
+  const ink = '#1b1340';
+  const back = {long:`<path d="M33 50C33 20 87 20 87 50L91 100C76 108 44 108 29 100Z" fill="${a.hc}"/>`, bob:`<path d="M32 50C32 20 88 20 88 50L89 76C80 81 40 81 31 76Z" fill="${a.hc}"/>`}[a.h] || '';
+  const top = {
+    long:`<path d="M35 49C34 22 86 22 85 49C78 36 60 31 35 49Z" fill="${a.hc}"/>`,
+    bob:`<path d="M34 50C33 22 87 22 86 50C80 40 70 36 60 37C50 36 40 40 34 50Z" fill="${a.hc}"/>`,
+    short:`<path d="M36 47C33 22 87 22 84 47C80 36 70 32 60 33C50 32 40 36 36 47Z" fill="${a.hc}"/>`,
+    bun:`<circle cx="60" cy="21" r="11" fill="${a.hc}"/><path d="M36 48C34 24 86 24 84 48C78 37 66 33 60 33C52 33 42 37 36 48Z" fill="${a.hc}"/>`,
+    curly:[34,42,50,58,66,74,82].map((x, k) => `<circle cx="${x + (k % 2 ? 1 : -1)}" cy="${33 + (k === 0 || k === 6 ? 8 : k % 2 ? -2 : 2)}" r="9" fill="${a.hc}"/>`).join(''),
+    buzz:`<path d="M37 44C38 26 82 26 83 44C76 38 44 38 37 44Z" fill="${a.hc}"/><path d="M41 56C43 79 77 79 79 56C72 67 48 67 41 56Z" fill="${a.hc}"/>`
+  }[a.h];
+  return `<svg class="av" viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="60" cy="60" r="60" fill="${bg}"/>${back}<rect x="52" y="66" width="16" height="22" rx="7" fill="${a.sk}"/><path d="M16 124C16 94 36 82 60 82C84 82 104 94 104 124Z" fill="${a.sh}"/><path d="M50 82Q60 92 70 82" fill="none" stroke="rgba(27,19,64,.25)" stroke-width="3"/><circle cx="60" cy="50" r="24" fill="${a.sk}"/>${top}<circle cx="51" cy="52" r="2.6" fill="${ink}"/><circle cx="69" cy="52" r="2.6" fill="${ink}"/><circle cx="46" cy="59" r="4" fill="#ff7a7a" opacity=".28"/><circle cx="74" cy="59" r="4" fill="#ff7a7a" opacity=".28"/><path d="M54 61Q60 65.5 66 61" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/></g></svg>`;
+}
+
+function heroArt() {
+  const sun = '#ffcc4d', coral = '#ff8a65', mint = '#5fd3b0', lilac = '#b9a6ff', pink = '#ff9cc8', sky = '#7cc8ff';
+  const leaves = [[-38,0],[-18,-14],[4,-20],[24,-10],[38,6],[-8,-34],[16,-36]].map(([dx, dy], k) => `<ellipse cx="${572 + dx * .7}" cy="${230 + dy}" rx="11" ry="26" fill="${k % 2 ? mint : '#3fb893'}" transform="rotate(${dx * 1.1} ${572 + dx * .7} ${230 + dy})"/>`).join('');
+  return `<svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="איור: חדר הדרכה עם שתי כורסאות, מדריך ומתמחה ובועות דיבור">
+  <rect x="0" y="0" width="640" height="420" fill="#1b1340"/>
+  <rect x="236" y="34" width="168" height="126" rx="14" fill="#2b2170"/>
+  <rect x="248" y="46" width="144" height="102" rx="8" fill="#3a2f8f"/>
+  <circle cx="352" cy="86" r="20" fill="${sun}"/>
+  <path d="M248 128C280 112 300 120 322 110C346 100 370 112 392 104L392 148L248 148Z" fill="#4f43a8"/>
+  <rect x="318" y="46" width="4" height="102" fill="#2b2170"/><rect x="248" y="95" width="144" height="4" fill="#2b2170"/>
+  <rect x="54" y="62" width="88" height="64" rx="6" fill="#2b2170"/><rect x="62" y="70" width="72" height="48" rx="3" fill="${pink}"/><circle cx="84" cy="90" r="9" fill="${sun}"/><path d="M62 118L88 96L104 108L118 98L134 112L134 118Z" fill="#c45f9a"/>
+  <rect x="0" y="318" width="640" height="102" fill="#241a5e"/>
+  <ellipse cx="320" cy="352" rx="236" ry="30" fill="${lilac}" opacity=".35"/>
+  <ellipse cx="320" cy="352" rx="170" ry="18" fill="none" stroke="${lilac}" stroke-opacity=".5" stroke-width="3" stroke-dasharray="2 10"/>
+  <rect x="551" y="252" width="44" height="58" rx="8" fill="${coral}"/><rect x="547" y="248" width="52" height="12" rx="5" fill="#e8734f"/>${leaves}
+  <g>
+   <rect x="94" y="178" width="46" height="138" rx="22" fill="#e8734f"/>
+   <rect x="160" y="132" width="58" height="92" rx="28" fill="${lilac}"/>
+   <circle cx="186" cy="114" r="28" fill="#f1c6a2"/>
+   <path d="M158 112C156 80 214 78 214 108C204 96 186 90 158 112Z" fill="#5a3a22"/>
+   <circle cx="198" cy="114" r="3" fill="#1b1340"/><path d="M196 126Q203 129 208 124" fill="none" stroke="#1b1340" stroke-width="2.4" stroke-linecap="round"/>
+   <rect x="112" y="250" width="138" height="46" rx="18" fill="${coral}"/>
+   <rect x="150" y="226" width="110" height="34" rx="17" fill="#ffa384"/>
+   <rect x="208" y="214" width="34" height="24" rx="4" fill="#fff" transform="rotate(-10 225 226)"/>
+   <rect x="122" y="294" width="12" height="28" rx="5" fill="#c85a3a"/><rect x="226" y="294" width="12" height="28" rx="5" fill="#c85a3a"/>
+  </g>
+  <g>
+   <rect x="500" y="178" width="46" height="138" rx="22" fill="#3fb893"/>
+   <rect x="422" y="136" width="58" height="88" rx="28" fill="${sky}"/>
+   <circle cx="452" cy="118" r="27" fill="#c99470"/>
+   ${[428,438,448,458,468,478].map((x, k) => `<circle cx="${x}" cy="${98 + (k % 2 ? -4 : 2)}" r="10" fill="#24170f"/>`).join('')}
+   <circle cx="441" cy="120" r="3" fill="#1b1340"/><path d="M433 132Q438 129 445 131" fill="none" stroke="#1b1340" stroke-width="2.4" stroke-linecap="round"/>
+   <rect x="390" y="250" width="138" height="46" rx="18" fill="${mint}"/>
+   <rect x="380" y="226" width="110" height="34" rx="17" fill="#8fe3c9"/>
+   <rect x="402" y="294" width="12" height="28" rx="5" fill="#2f9a7a"/><rect x="506" y="294" width="12" height="28" rx="5" fill="#2f9a7a"/>
+  </g>
+  <ellipse cx="320" cy="266" rx="44" ry="10" fill="${sun}"/><rect x="315" y="268" width="10" height="50" rx="4" fill="#e0b23f"/><ellipse cx="320" cy="318" rx="26" ry="6" fill="#e0b23f"/>
+  <rect x="296" y="246" width="16" height="18" rx="4" fill="#fff"/><path d="M312 250Q319 254 312 259" fill="none" stroke="#fff" stroke-width="3"/>
+  <rect x="330" y="246" width="16" height="18" rx="4" fill="${pink}"/>
+  <path d="M302 240C298 232 308 228 304 220M338 240C334 232 344 228 340 220" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/>
+  <g class="bob1"><rect x="196" y="22" width="104" height="62" rx="24" fill="${lilac}"/><path d="M222 82L214 100L240 84Z" fill="${lilac}"/><text x="248" y="68" text-anchor="middle" font-family="Secular One,Assistant,sans-serif" font-size="40" fill="#1b1340">?</text></g>
+  <g class="bob2"><rect x="420" y="20" width="118" height="62" rx="24" fill="${sun}"/><path d="M450 80L446 100L470 82Z" fill="${sun}"/><circle cx="458" cy="51" r="6" fill="#1b1340"/><circle cx="479" cy="51" r="6" fill="#1b1340"/><circle cx="500" cy="51" r="6" fill="#1b1340"/></g>
+  <style>.bob1{animation:float 4s ease-in-out infinite}.bob2{animation:float 4s ease-in-out -2s infinite}@keyframes float{50%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.bob1,.bob2{animation:none}}</style>
+  </svg>`;
+}
+
+/* ---------- home ---------- */
+function home() {
+  cur = null;
+  const t = totals(), lv = level(t.pts);
+  const list = S.filter(s => filter === 'הכול' || s.cat === filter);
+  app.innerHTML = `
+  <header class="band hero"><div class="wrap">
+    <div>
+      <h1>סימולטור <span>הדרכה</span></h1>
+      <p class="lead">חדר תרגול למוסמכים להדרכה בפסיכולוגיה חינוכית. מתמחים מדומים מביאים דילמות מהשטח, ואתם עונים בתור המדריכים: בשאלות בחירה, בשאלות פתוחות ובשיחה חיה.</p>
+      <div class="level">
+        <div class="lv-top"><span class="lv-name">${lv.name}</span><span class="lv-pts">${t.pts} נקודות</span></div>
+        <div class="bar" role="progressbar" aria-label="התקדמות לרמה הבאה" aria-valuenow="${lv.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${lv.pct}%"></i></div>
+        <div class="lv-next">${lv.next ? `עוד ${lv.need} נקודות לרמה „${lv.next}״` : 'הגעתם לרמה הגבוהה ביותר'}</div>
+        <div class="stats">
+          <div class="stat"><b>${t.done}/${t.total}</b><span>שאלות שנענו</span></div>
+          <div class="stat"><b>${t.scen}/${S.length}</b><span>תרחישים שהושלמו</span></div>
+          <div class="stat"><b>${Object.keys(R).length}</b><span>מקורות בספרייה</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="art">${heroArt()}</div>
+  </div></header>
+  <section class="band"><div class="wrap">
+    <h2 class="sec">${list.length} מתמחים מחכים לכם</h2>
+    <p class="sub">כל כרטיס הוא מתמחה עם דילמה. ${filter === 'הכול' ? 'אפשר לסנן לפי נושא.' : 'מציג: ' + filter}</p>
+    <div class="chips" role="group" aria-label="סינון לפי נושא">
+      <button class="chip" data-act="filter" data-c="הכול" aria-pressed="${filter === 'הכול'}">הכול</button>
+      ${CATS.map(c => `<button class="chip" style="--cc:${colorOf(c)}" data-act="filter" data-c="${c}" aria-pressed="${c === filter}"><i></i>${c}</button>`).join('')}
+    </div>
+    <div class="grid">${list.map(card).join('')}</div>
+  </div></section>
+  <section class="band lib"><div class="wrap">
+    <h2 class="sec">ספריית הקורס</h2>
+    <p class="sub">רשימת הקריאה של ההסמכה ושני מקורות נוספים, מחוברים לתרחישים. במקורות שנקראו לצורך הכלי מופיעים גם הרעיונות המרכזיים.</p>
+    <div class="libgrid">${Object.keys(R).map(libCard).join('')}</div>
+  </div></section>
+  <footer class="band foot"><div class="wrap">
+    <p>התרחישים והדמויות בדויים ונועדו לתרגול. הם אינם תחליף להדרכה על ההדרכה, לנהלי השירות או לייעוץ משפטי. ההתקדמות נשמרת בדפדפן הזה בלבד.</p>
+    <button class="linkbtn" data-act="reset">איפוס ההתקדמות</button>
+  </div></footer>`;
+}
+
+function card(s) {
+  const n = doneCount(s), m = s.qs.length, cc = colorOf(s.cat);
+  const status = n === m ? `הושלם · ${scenPts(s)} נק׳` : n ? `${n} מתוך ${m}` : s.lvl;
+  return `<a class="card" href="#s-${s.id}" style="--cc:${cc}">
+    <div class="scene">${avatar(s.av, 'rgba(255,255,255,.35)')}<span class="bubble">„${s.quote}״</span></div>
+    <div class="cbody">
+      <span class="tag">${s.cat}</span>
+      <h3>${s.title}</h3>
+      <span class="who">${s.intern}, ${s.meta}</span>
+      <span class="prog">${s.qs.map((q, i) => `<i class="${isDone(q, st.a[qid(s, i)]) ? 'on' : ''}"></i>`).join('')}<span>${status}</span></span>
+    </div>
+  </a>`;
+}
+
+function libCard(k) {
+  const r = R[k];
+  const uses = S.filter(s => s.rd.includes(k));
+  return `<article class="lcard">
+    <span class="yr">${r.a} · ${r.y}</span>
+    <h3>${r.u ? `<a href="${r.u}">${r.t}</a>` : r.t}</h3>
+    <span class="src">${r.s}${r.extra ? ' · מקור נוסף, לא מרשימת הקורס' : ''}</span>
+    ${r.ideas ? `<ul>${r.ideas.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+    <div class="links">${uses.map(s => `<a class="mini" style="--cc:${colorOf(s.cat)}" href="#s-${s.id}">${s.title}</a>`).join('')}</div>
+  </article>`;
+}
+
+/* ---------- scenario ---------- */
+function view(s) {
+  if (cur !== s) { cur = s; qi = Math.max(0, s.qs.findIndex((q, i) => !isDone(q, st.a[qid(s, i)]))); }
+  const idx = S.indexOf(s), cc = colorOf(s.cat);
+  app.innerHTML = `
+  <header class="band shero" style="--cc:${cc}"><div class="wrap">
+    <div>
+      <a class="crumb" href="#">→ כל המתמחים</a>
+      <h1>${s.title}</h1>
+      <p class="meta2">${s.cat} · ${s.lvl} · תרחיש ${idx + 1} מתוך ${S.length}</p>
+    </div>
+    <div class="sscene">${avatar(s.av, 'rgba(255,255,255,.35)')}<span class="bubble">„${s.quote}״</span></div>
+  </div></header>
+  <section class="band" style="--cc:${cc}"><div class="wrap layout">
+    <div class="side">
+      <article class="page" aria-label="תיאור המקרה">
+        <span class="tag">תיק מקרה</span>
+        <h2>${s.intern}</h2>
+        <p class="meta">${s.meta}</p>
+        ${s.story.map(p => `<p class="story">${p}</p>`).join('')}
+      </article>
+      <aside class="reads"><h3>לקריאה</h3>${s.rd.map(k => { const r = R[k]; return `<div class="ref"><b>${r.a} (${r.y})</b>${r.u ? `<a href="${r.u}">${r.t}</a>` : r.t}${r.ideas ? `<ul>${r.ideas.slice(0, 2).map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</div>`; }).join('')}</aside>
+    </div>
+    <div class="qs" style="display:grid;gap:20px">
+      <div><div class="steps" id="steps"></div><div class="q" id="qbox"></div></div>
+      <div id="sum"></div>
+      <div class="chat" id="chat"></div>
+    </div>
+  </div></section>`;
+  renderSteps(s); renderQ(s); renderSum(s); renderChat(s);
+}
+
+function renderSteps(s) {
+  const box = document.getElementById('steps'); if (!box) return;
+  box.innerHTML = s.qs.map((q, i) => {
+    const a = st.a[qid(s, i)];
+    let c = '';
+    if (q.t === 'mc' && a && a.c != null) c = q.o[a.c].ok ? 'ok' : 'bad';
+    else if (isDone(q, a)) c = 'done';
+    return `<button class="step ${c}${i === qi ? ' cur' : ''}" data-act="go" data-i="${i}" aria-label="שאלה ${i + 1}"${i === qi ? ' aria-current="step"' : ''}>${i + 1}</button>`;
+  }).join('') + `<span class="pts">${scenPts(s)} / ${s.qs.length * 10} נק׳</span>`;
+}
+
+function renderQ(s) {
+  const i = qi, q = s.qs[i], id = qid(s, i), a = st.a[id] || {};
+  const box = document.getElementById('qbox'); if (!box) return;
+  const last = i === s.qs.length - 1;
+  const nav = `<div class="btns">${i > 0 ? `<button class="btn ghost" data-act="go" data-i="${i - 1}">→ הקודמת</button>` : ''}${!last ? `<button class="btn next" data-act="go" data-i="${i + 1}">הבאה ←</button>` : ''}</div>`;
+  const head = `<div class="qhead"><span>שאלה ${i + 1} מתוך ${s.qs.length}</span><span class="tag">${q.t === 'mc' ? 'בחירה' : 'פתוחה'}</span></div><h3>${q.q}</h3>`;
+  if (q.t === 'mc') {
+    const done = a.c != null, ci = q.o.findIndex(o => o.ok);
+    const opts = q.o.map((o, j) => {
+      const cls = !done ? '' : o.ok ? ' ok' : j === a.c ? ' bad' : ' dim';
+      return `<button class="opt${cls}" data-act="pick" data-q="${id}" data-o="${j}"${done ? ' disabled' : ''}><span class="l">${L[j]}</span><span>${o.x}</span></button>`;
+    }).join('');
+    let fb = '';
+    if (done) {
+      const ch = q.o[a.c];
+      fb = ch.ok
+        ? `<div class="why" role="status"><b>נכון!</b>${ch.why}</div>`
+        : `<div class="why badw" role="status"><b>לא בדיוק.</b>${ch.why}</div><div class="why"><b>התשובה המיטבית: ${L[ci]}.</b>${q.o[ci].why}</div><div class="btns"><button class="btn ghost" data-act="retry" data-q="${id}">לנסות שוב</button></div>`;
+    }
+    box.innerHTML = head + `<div class="opts">${opts}</div>` + fb + nav;
+    return;
+  }
+  box.innerHTML = head + `
+    <label class="sr" for="t-${id}">התשובה שלכם</label>
+    <textarea id="t-${id}" data-in="ans" data-q="${id}" placeholder="כתבו כאן את התשובה, כאילו אתם בחדר ההדרכה…"></textarea>
+    <div class="btns">
+      <button class="btn ai-btn" data-act="ai" data-q="${id}"${aiReady() ? '' : ' hidden'}>${a.ai ? 'משוב חדש מ־Claude' : 'קבלת משוב מ־Claude'}</button>
+      <button class="btn ghost" data-act="keys" data-q="${id}"${a.showKeys ? ' hidden' : ''}>השוואה לנקודות מפתח</button>
+    </div>
+    <div class="out"></div>` + nav;
+  box.querySelector('textarea').value = a.text || '';
+  const out = box.querySelector('.out');
+  if (a.ai) out.append(aiBox(a.ai));
+  if (a.showKeys) {
+    const checks = a.checks || [];
+    const w = el('div');
+    w.innerHTML = `<p class="note">סמנו את הנקודות שהתייחסתם אליהן בתשובה:</p>
+      <ul class="keys">${q.keys.map((k, j) => `<li><label><input type="checkbox" data-in="chk" data-q="${id}" data-k="${j}"${checks.includes(j) ? ' checked' : ''}><span>${k}</span></label></li>`).join('')}</ul>
+      <p class="note kc">${checks.length} מתוך ${q.keys.length} נקודות</p>`;
+    out.append(w);
+  }
+}
+
+function celebrate(btn, pts) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const b = el('span', 'burst');
+  for (let k = 0; k < 12; k++) {
+    const ang = k / 12 * Math.PI * 2, r = 50 + (k % 3) * 18, d = el('i');
+    d.style.cssText = `--dx:${Math.cos(ang) * r}px;--dy:${Math.sin(ang) * r * .6}px;--c:${PAL[k % PAL.length]}`;
+    b.append(d);
+  }
+  btn.append(b);
+  const box = document.getElementById('qbox');
+  if (box && pts) { const p = el('span', 'plus', '+' + pts); box.append(p); setTimeout(() => p.remove(), 1200); }
+  setTimeout(() => b.remove(), 900);
+}
+
+function aiBox(r) {
+  const d = el('div', 'ai');
+  const sc = el('div', 'score');
+  for (let k = 1; k <= 5; k++) sc.append(el('i', k <= r.score ? 'on' : ''));
+  sc.append(el('span', '', `${r.score} מתוך 5`));
+  sc.setAttribute('aria-label', `ציון ${r.score} מתוך 5`);
+  d.append(sc);
+  const list = (title, arr) => { if (!arr.length) return; d.append(el('h4', '', title)); const u = el('ul'); arr.forEach(x => u.append(el('li', '', x))); d.append(u); };
+  list('מה עבד טוב', r.strengths);
+  list('מה כדאי להוסיף', r.missing);
+  if (r.tip) { d.append(el('h4', '', 'הצעה לניסוח')); d.append(el('p', '', r.tip)); }
+  if (r.concept) { d.append(el('h4', '', 'מושג ומקור להעמקה')); d.append(el('p', '', r.concept)); }
+  return d;
+}
+
+function cleanAI(r) {
+  const arr = v => Array.isArray(v) ? v.slice(0, 3).map(x => String(x)).filter(Boolean) : [];
+  let sc = Math.round(Number(r && r.score)); if (!(sc >= 1)) sc = 1; if (sc > 5) sc = 5;
+  return {score: sc, strengths: arr(r && r.strengths), missing: arr(r && r.missing), tip: String((r && r.tip) || ''), concept: String((r && r.concept) || '')};
+}
+
+function readingsFor(s) {
+  return s.rd.map(k => { const r = R[k]; return `- ${r.a} (${r.y}), ${r.t}` + (r.ideas ? `. רעיונות מרכזיים מהמקור: ${r.ideas.join(' ')}` : ' (לא נקרא לצורך הכלי: הפנה/י אליו לפי נושאו בלבד)'); }).join('\n');
+}
+
+const JSON_SPEC = 'החזר/י רק JSON בצורה: {"score": מספר שלם 1-5, "strengths": ["..."], "missing": ["..."], "tip": "...", "concept": "..."}. strengths ו-missing: עד 3 משפטים קצרים כל אחד. tip: משפט אחד עם ניסוח מוצע שאפשר להגיד למתמחה. concept: מושג אחד מתיאוריית ההדרכה שרלוונטי כאן, עם משפט הסבר והפניה למקור אחד מרשימת הקורס שלמטה (שם המחבר והשנה). אל תייחס/י למקור טענות שלא מופיעות ברעיונות המרכזיים שלו. כתוב/י בעברית, בפנייה ברבים („ניסחתם״, „כדאי לכם״), בטון חם, מקצועי וישיר.';
+
+function errText(e) {
+  const code = e && e.code;
+  if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(code)) {
+    aiOff = true;
+    document.querySelectorAll('.ai-btn').forEach(b => b.hidden = true);
+    return 'אין גישה ל־Claude בתצוגה הזו. אפשר להשוות לנקודות המפתח.';
+  }
+  if (code === 'rate_limited') return 'יותר מדי בקשות כרגע. נסו שוב בעוד דקה.';
+  if (code === 'refused') return 'Claude לא השיב על הבקשה הזו. נסו לנסח אחרת.';
+  return '';
+}
+
+async function askAI(s, i, btn) {
+  const id = qid(s, i), q = s.qs[i], a = ans(id);
+  const box = document.getElementById('qbox');
+  const text = box.querySelector('textarea').value.trim();
+  const out = box.querySelector('.out');
+  out.textContent = '';
+  if (text.length < 15) { out.append(el('p', 'note', 'כתבו לפחות משפט או שניים, ואז בקשו משוב.')); return; }
+  a.text = text; save();
+  btn.disabled = true;
+  const w = el('div', 'ai'); w.append(el('p', 'wait', 'Claude קורא את התשובה ומכין משוב…')); out.append(w);
+  const prompt = `את/ה מדריך/ה בכיר/ה של מדריכים בפסיכולוגיה חינוכית בישראל. מוסמך/ת להדרכה (מדריך/ה בהכשרה) ענה/תה על שאלה בתרגיל סימולציה.
+
+התרחיש: ${s.intern}, ${s.meta}. ${s.story.join(' ')} המתמחה אמר/ה: „${s.quote}״
+
+השאלה: ${q.q}
+
+נקודות מפתח שתשובה טובה מתייחסת אליהן (לא חייבים את כולן, ותשובה טובה יכולה להביא רעיונות נוספים):
+- ${q.keys.join('\n- ')}
+
+מקורות מרשימת הקריאה של הקורס שקשורים לתרחיש:
+${readingsFor(s)}
+
+תשובת המוסמך/ת:
+"""${text}"""
+
+תן/י משוב על התשובה. ${JSON_SPEC}`;
+  try {
+    const r = await sample.json(prompt);
+    a.ai = cleanAI(r); save();
+    if (cur === s && qi === i) { renderQ(s); renderSteps(s); renderSum(s); const plus = el('span', 'plus', '+' + qPts(q, a)); document.getElementById('qbox').append(plus); setTimeout(() => plus.remove(), 1200); }
+  } catch (e) {
+    if (cur === s && qi === i) { out.textContent = ''; out.append(el('p', 'note', errText(e) || 'המשוב לא הגיע. אפשר לנסות שוב.')); btn.disabled = false; }
+  }
+}
+
+function renderSum(s) {
+  const box = document.getElementById('sum'); if (!box) return;
+  const m = s.qs.length, d = doneCount(s);
+  if (d < m) { box.className = ''; box.innerHTML = ''; return; }
+  let mc = 0, right = 0;
+  s.qs.forEach((q, i) => { const a = st.a[qid(s, i)] || {}; if (q.t === 'mc') { mc++; if (q.o[a.c] && q.o[a.c].ok) right++; } });
+  const idx = S.indexOf(s), next = S[(idx + 1) % S.length];
+  box.className = 'sum';
+  box.innerHTML = `<h3>סיימתם את התרחיש!</h3>
+    <div class="big">
+      <div><b>${scenPts(s)}/${m * 10}</b>נקודות</div>
+      ${mc ? `<div><b>${right}/${mc}</b>תשובות בחירה נכונות</div>` : ''}
+      <div><b>${level(totals().pts).name}</b>הרמה שלכם עכשיו</div>
+    </div>
+    <label for="refl">מה תיקחו מהתרחיש הזה להדרכה שלכם על ההדרכה?</label>
+    <textarea id="refl" data-in="refl" data-s="${s.id}" placeholder="תובנה, שאלה או דילמה שתרצו להביא…"></textarea>
+    <div class="btns"><a class="btn" href="#s-${next.id}">למתמחה הבא: ${next.intern} ←</a></div>`;
+  box.querySelector('textarea').value = st.r[s.id] || '';
+}
+
+/* ---------- live chat ---------- */
+function rules(s) {
+  return `זו סימולציית הדרכה לתרגול מדריכים בפסיכולוגיה חינוכית בישראל. את/ה משחק/ת את ${s.intern}, ${s.meta}.
+מה קרה: ${s.story.join(' ')}
+מה עובר על הדמות: ${s.persona}
+המשתמש/ת הוא/היא המדריך/ה של ${s.intern} בפגישת הדרכה. כללים:
+- ענה/י רק בתור ${s.intern}, בגוף ראשון, בעברית מדוברת וטבעית, במשפט אחד עד ארבעה.
+- אל תצא/י מהדמות, אל תסביר/י את הדינמיקה ואל תיתן/י עצות למדריך.
+- הגב/י באופן מציאותי לאופן שבו המדריך מדבר: שיפוט או לחץ יגרמו להתגוננות או להסתגרות; סקרנות, אמפתיה וגבולות ברורים יאפשרו פתיחות הדרגתית.
+- פנה/י למדריך בלשון שאינה מניחה מגדר.
+פתח/י את הפגישה.`;
+}
+
+function renderChat(s) {
+  const box = document.getElementById('chat'); if (!box) return;
+  const c = chats[s.id];
+  const title = `<h3>שיחה חיה עם ${s.intern}</h3>`;
+  if (!aiReady()) {
+    box.innerHTML = title + `<p class="note">כאן אפשר לנהל שיחת הדרכה חיה עם ${s.intern}, ש־Claude משחק. התרגול זמין כשהעמוד פתוח ב־Claude ומאושרת לו גישה.</p>`;
+    return;
+  }
+  if (!c) {
+    box.innerHTML = title + `<p style="margin:0">Claude ישחק את ${s.intern} ויגיב לאופן שבו אתם מדריכים: שיפוטיות תוביל להתגוננות, וסקרנות תפתח את השיחה. בסוף תקבלו משוב על ההדרכה.</p>
+      <div class="btns"><button class="btn" data-act="chat-start" data-s="${s.id}">להתחיל שיחה</button></div>`;
+    return;
+  }
+  box.innerHTML = title + `<div class="msgs" aria-live="polite"></div>
+    <div class="chatin"><label class="sr" for="chat-in">ההודעה שלכם</label><textarea id="chat-in" placeholder="מה תגידו ל${s.intern}? (Enter לשליחה)"${c.busy || c.ended ? ' disabled' : ''}></textarea>
+    <button class="btn" data-act="chat-send" data-s="${s.id}"${c.busy || c.ended ? ' disabled' : ''}>שליחה</button></div>
+    <div class="btns">
+      <button class="btn ghost" data-act="chat-end" data-s="${s.id}"${c.busy || c.ended || c.turns.length < 4 ? ' disabled' : ''}>סיום וקבלת משוב</button>
+      <button class="btn ghost" data-act="chat-restart" data-s="${s.id}"${c.busy ? ' disabled' : ''}>התחלה מחדש</button>
+    </div><div class="cfb"></div>`;
+  const msgs = box.querySelector('.msgs');
+  c.turns.slice(1).forEach(t => msgs.append(bubble(s, t.role === 'user', t.content)));
+  if (c.busy) { const b = bubble(s, false, '…'); b.dataset.live = '1'; msgs.append(b); }
+  msgs.scrollTop = msgs.scrollHeight;
+  const fb = box.querySelector('.cfb');
+  if (c.fbWait) { const w = el('div', 'ai'); w.append(el('p', 'wait', 'Claude קורא את השיחה ומכין משוב…')); fb.append(w); }
+  if (c.fb) fb.append(aiBox(c.fb));
+  if (c.err) fb.append(el('p', 'note', c.err));
+}
+
+function bubble(s, me, text) {
+  const row = el('div', 'mrow ' + (me ? 'me' : 'them'));
+  if (!me) row.insertAdjacentHTML('beforeend', avatar(s.av, colorOf(s.cat)));
+  const b = el('div', 'msg');
+  b.append(el('small', '', me ? 'אתם' : s.intern));
+  b.append(el('span', '', text));
+  row.append(b);
+  return row;
+}
+
+async function chatSend(s) {
+  const c = chats[s.id]; const inp = document.getElementById('chat-in');
+  if (!c || !inp) return;
+  const msg = inp.value.trim(); if (!msg || c.busy) return;
+  c.turns.push({role: 'user', content: msg}); c.busy = true; c.err = '';
+  renderChat(s);
+  const live = document.querySelector('#chat [data-live] .msg span');
+  try {
+    const r = await sample(c.turns, {cache: false, effort: 'low', onText: ({text}) => { if (live) live.textContent = text; }});
+    c.turns.push({role: 'assistant', content: r.text.trim()});
+  } catch (e) {
+    c.err = errText(e) || 'התשובה לא הגיעה. נסו לשלוח שוב.';
+  }
+  c.busy = false;
+  if (cur === s) { renderChat(s); const i2 = document.getElementById('chat-in'); if (i2 && !aiOff) i2.focus(); }
+}
+
+async function chatEnd(s) {
+  const c = chats[s.id]; c.ended = true; c.fbWait = true; c.err = '';
+  renderChat(s);
+  const transcript = c.turns.slice(1).map(t => `${t.role === 'user' ? 'מדריך/ה' : s.intern}: ${t.content}`).join('\n');
+  const keys = s.qs.filter(q => q.keys).flatMap(q => q.keys);
+  const prompt = `את/ה מדריך/ה בכיר/ה של מדריכים בפסיכולוגיה חינוכית בישראל. לפניך תמליל של שיחת תרגול בין מוסמך/ת להדרכה („מדריך/ה״) לבין מתמחה מדומה (${s.intern}).
+
+רקע המקרה: ${s.meta}. ${s.story.join(' ')}
+
+נקודות שחשוב להתייחס אליהן במקרה הזה:
+- ${keys.join('\n- ')}
+
+מקורות מרשימת הקריאה של הקורס שקשורים לתרחיש:
+${readingsFor(s)}
+
+התמליל:
+${transcript}
+
+תן/י משוב על אופן ההדרכה של המדריך/ה (לא על המתמחה). ${JSON_SPEC}`;
+  try { c.fb = cleanAI(await sample.json(prompt)); }
+  catch (e) { c.err = errText(e) || 'המשוב לא הגיע. אפשר לנסות שוב.'; c.ended = false; }
+  c.fbWait = false;
+  if (cur === s) renderChat(s);
+}
+
+/* ---------- events ---------- */
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'filter') { filter = b.dataset.c; home(); return; }
+  if (act === 'reset') {
+    if (!resetArm) { resetArm = true; b.textContent = 'ללחוץ שוב כדי למחוק את כל התשובות'; b.classList.add('warn'); setTimeout(() => { resetArm = false; if (b.isConnected) { b.textContent = 'איפוס ההתקדמות'; b.classList.remove('warn'); } }, 4000); return; }
+    resetArm = false; st = {a: {}, r: {}}; save(); home(); return;
+  }
+  if (act === 'go' && cur) { qi = +b.dataset.i; renderSteps(cur); renderQ(cur); const qb = document.getElementById('steps'); if (qb && qb.getBoundingClientRect().top < 0) qb.scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
+  if (b.dataset.q) {
+    const id = b.dataset.q, [s, i] = findQ(id); if (!s) return;
+    if (act === 'pick') {
+      const prev = st.a[id] || {};
+      st.a[id] = {c: +b.dataset.o, retried: !!prev.retried}; save();
+      const ok = s.qs[i].o[+b.dataset.o].ok;
+      renderSteps(s); renderQ(s); renderSum(s);
+      if (ok) { const nb = document.querySelector(`[data-q="${id}"][data-o="${b.dataset.o}"]`); if (nb) celebrate(nb, qPts(s.qs[i], st.a[id])); }
+    }
+    else if (act === 'retry') { st.a[id] = {retried: true}; save(); renderSteps(s); renderQ(s); renderSum(s); }
+    else if (act === 'keys') { const a = ans(id); const ta = document.getElementById('t-' + id); if (ta) a.text = ta.value; a.showKeys = true; a.checked = true; save(); renderQ(s); renderSteps(s); renderSum(s); }
+    else if (act === 'ai') askAI(s, i, b);
+    return;
+  }
+  const s = S.find(x => x.id === b.dataset.s); if (!s) return;
+  if (act === 'chat-start' || act === 'chat-restart') {
+    chats[s.id] = {turns: [{role: 'user', content: rules(s)}, {role: 'assistant', content: s.opener}], busy: false};
+    renderChat(s); const i2 = document.getElementById('chat-in'); if (i2) i2.focus();
+  }
+  else if (act === 'chat-send') chatSend(s);
+  else if (act === 'chat-end') chatEnd(s);
+});
+
+app.addEventListener('keydown', e => {
+  if (e.target.id === 'chat-in' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (cur) chatSend(cur); }
+});
+
+function onField(e) {
+  const t = e.target, kind = t.dataset && t.dataset.in; if (!kind) return;
+  if (kind === 'ans') { ans(t.dataset.q).text = t.value; save(); }
+  else if (kind === 'refl') { st.r[t.dataset.s] = t.value; save(); }
+  else if (kind === 'chk') {
+    const a = ans(t.dataset.q), k = +t.dataset.k;
+    const set = new Set(a.checks || []); t.checked ? set.add(k) : set.delete(k);
+    a.checks = [...set].sort((x, y) => x - y); save();
+    const [s, i] = findQ(t.dataset.q);
+    const kc = document.querySelector('#qbox .kc'); if (kc) kc.textContent = `${a.checks.length} מתוך ${s.qs[i].keys.length} נקודות`;
+    renderSteps(s); renderSum(s);
+  }
+}
+app.addEventListener('input', onField);
+app.addEventListener('change', e => { if (e.target.type === 'checkbox') onField(e); });
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const s = h.startsWith('s-') ? S.find(x => 's-' + x.id === h) : null;
+  if (s) { if (cur !== s) cur = null; view(s); } else home();
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+route();
+
+(async () => {
+  try { sample = (window.claude && window.claude.use) ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
+  if (sample && cur) { document.querySelectorAll('.ai-btn').forEach(b => b.hidden = false); renderChat(cur); }
+})();
+}
+</script>
+
+</body></html>
