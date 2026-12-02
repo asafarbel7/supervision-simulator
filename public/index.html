@@ -1,180 +1,186 @@
 <!doctype html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*{box-sizing:border-box}body{margin:0}</style></head><body>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style></head><body>
 <title>סימולטור הדרכה</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@400;500&family=Secular+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, warm and playful but professional: a practice room for future supervisors
-   IDEA the supervision room: two armchairs, an intern who brings a dilemma in a speech bubble, a notebook case file
-   PICTURE illustrated room scene in the hero; on every card and scenario an intern avatar with their line in a speech bubble
-   COLOUR deep ink #1b1340 hero, white ground, six bright category colours (coral, lilac, mint, pink, sun, sky) as full fields with dark ink
-   TYPE Secular One display, Assistant text, Frank Ruhl Libre for the case story, Amatic SC for spoken lines
-   LAYOUT home: hero text + level beside the room scene, colour cards grid, library; scenario: colour band with avatar, notebook beside a question stepper */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d2b);--paper:light-dark(#ffffff,#1c1640);--soft:light-dark(#f5f3ff,#221b4a);--ink:light-dark(#1b1340,#f1eeff);--mute:light-dark(#5d5780,#b4add6);--line:light-dark(#e4e0f5,#30285f);--rule:light-dark(#e4e9fb,#2a2458);--deep:light-dark(#1b1340,#0b0720);--accent:light-dark(#5b3df5,#b9a6ff);--ok:light-dark(#0b8a5b,#5fd3b0);--ok-soft:light-dark(#e2f7ee,#173a30);--bad:light-dark(#d8364f,#ff8aa0);--bad-soft:light-dark(#fde8ec,#3d1a26);--onc:#1b1340}
+/* VOICE work: a professional practice tool for supervisors-in-training
+   IDEA a clinical case file: numbered case sheets, a practice record, margin notes
+   PICTURE the practice record: one column per intern, one square per question, filled as you answer
+   COLOUR white ground, ink, deep petrol bands, vermilion for marks, green/red only for right/wrong
+   TYPE Frank Ruhl Libre for titles, quotes and case stories; IBM Plex Sans Hebrew for everything else
+   LAYOUT home: petrol band with title and level beside the record; case cards; library. Case: petrol band with title and quote, case sheet beside the question panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1214);--paper:light-dark(#ffffff,#141b1e);--tint:light-dark(#eef4f5,#172328);--ink:light-dark(#111a1e,#e8eef0);--mute:light-dark(#53636a,#9fb0b6);--line:light-dark(#d6e0e3,#2a383d);--band:light-dark(#0b3a48,#0a2a33);--acc:light-dark(#d4452a,#ff7a5c);--ok:light-dark(#17724a,#5ccf97);--ok-soft:light-dark(#e7f4ec,#132e20);--bad:light-dark(#b3261e,#ff8a80);--bad-soft:light-dark(#fbeae8,#3a1a18)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,'Segoe UI',Arial,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans Hebrew','Segoe UI',Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin-inline:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-h1,h2,h3{font-family:'Secular One',Assistant,sans-serif;font-weight:400;line-height:1.12;margin:0}
-a{color:var(--accent)}
-.hero{background:var(--deep);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px));padding-bottom:0}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px 48px;align-items:end}
-.hero h1{font-size:clamp(40px,6vw,68px)}
-.hero h1 span{color:#ffcc4d}
-.lead{margin:12px 0 22px;font-size:19px;color:#dcd6ff;max-width:34em}
-.level{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:18px 20px;display:grid;gap:12px;margin-bottom:clamp(26px,4vw,52px)}
+h1,h2,h3{font-family:'Frank Ruhl Libre',Georgia,serif;font-weight:700;line-height:1.1;letter-spacing:-.01em;margin:0}
+a{color:inherit}
+.hero,.shero{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px 56px;align-items:end}
+.hero h1{font-size:clamp(40px,5.4vw,60px);font-weight:900}
+.lead{margin:14px 0 26px;font-size:18px;color:#c3d8de;max-width:32em}
+.level{border-top:1px solid rgba(255,255,255,.22);padding-top:18px;display:grid;gap:10px}
 .lv-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.lv-name{font:400 26px/1.1 'Secular One',sans-serif;color:#ffcc4d}
-.lv-pts{font-weight:700;color:#dcd6ff;white-space:nowrap}
-.bar{height:10px;background:rgba(255,255,255,.14);border-radius:10px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9cc8,#ffcc4d);border-radius:10px;transition:width .6s}
-.lv-next{font-size:14px;color:#cfc8f5}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.stat b{display:block;font:400 30px/1.1 'Secular One',sans-serif;white-space:nowrap}
-.stat span{font-size:14px;color:#cfc8f5}
-.art{position:relative;min-height:400px;align-self:stretch}
-.art svg{position:absolute;inset:0;width:100%;height:100%}
-.sec{font-size:clamp(28px,3.4vw,36px)}
-.sub{color:var(--mute);margin:6px 0 0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
-.chip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;font:700 15px Assistant,sans-serif;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:8px}
-.chip i{width:10px;height:10px;border-radius:50%;background:var(--cc)}
-.chip:hover{border-color:var(--accent)}
+.lv-name{font:700 24px/1.15 'Frank Ruhl Libre',Georgia,serif}
+.lv-pts{color:#c3d8de;white-space:nowrap}
+.bar{height:4px;background:rgba(255,255,255,.18)}
+.bar i{display:block;height:100%;background:#ff7a5c;transition:width .6s}
+.lv-next{font-size:14px;color:#a9c4cb}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.stat b{display:block;font:700 30px/1.1 'Frank Ruhl Libre',Georgia,serif;white-space:nowrap}
+.stat span{font-size:14px;color:#a9c4cb}
+.record h2{font:600 15px/1.3 'IBM Plex Sans Hebrew',sans-serif;color:#c3d8de;margin-bottom:14px}
+.matrix{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:clamp(4px,.8vw,10px);align-items:end;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:10px}
+.mcol{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-decoration:none;color:#fff;padding:4px 0;border-radius:4px}
+.mcol:hover .cells i,.mcol:focus-visible .cells i{outline:1px solid #fff}
+.cells{display:flex;flex-direction:column-reverse;gap:clamp(3px,.5vw,6px)}
+.cells i{display:block;height:clamp(22px,3.6vw,46px);border:1px solid rgba(255,255,255,.4);border-radius:2px}
+.cells i.r{background:#fff;border-color:#fff}
+.cells i.w{background:#ff7a5c;border-color:#ff7a5c}
+.cells i.o{background:#8fc9d6;border-color:#8fc9d6}
+.mcol b{font:700 17px/1 'Frank Ruhl Libre',Georgia,serif;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:#c3d8de}
+.legend li{display:flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border:1px solid rgba(255,255,255,.5);border-radius:2px}
+.sec{font-size:clamp(28px,3.4vw,38px)}
+.sub{color:var(--mute);margin:8px 0 0;max-width:48em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+.chip{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;font:500 15px 'IBM Plex Sans Hebrew',sans-serif;cursor:pointer;min-height:40px}
+.chip:hover{border-color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,292px),1fr));gap:20px}
-.card{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--paper);border:1px solid var(--line);color:inherit;text-decoration:none;transition:transform .18s,box-shadow .18s}
-.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 16px 34px rgba(27,19,64,.16)}
-.scene{background:var(--cc);display:flex;align-items:flex-end;gap:12px;padding:16px 16px 0;min-height:140px;position:relative;overflow:hidden}
-.scene::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.22);left:-50px;top:-70px}
-.scene .av{width:92px;height:92px;flex:none;position:relative}
-.bubble{position:relative;align-self:center;background:#fff;color:#1b1340;border-radius:18px;padding:8px 14px;font:700 23px/1.1 'Amatic SC','Assistant',cursive;margin-bottom:14px;box-shadow:0 4px 0 rgba(27,19,64,.12)}
-.bubble::after{content:'';position:absolute;right:-8px;bottom:14px;border:9px solid transparent;border-left-color:#fff;border-right:0}
-.cbody{padding:16px 20px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
-.tag{display:inline-block;align-self:flex-start;font:800 13px/24px Assistant,sans-serif;color:var(--onc);background:var(--cc);border-radius:999px;padding:0 10px}
-.card h3{font-size:24px;margin-top:6px}
-.who{color:var(--mute);font-size:15px}
-.prog{display:flex;gap:6px;align-items:center;margin-top:auto;padding-top:12px;font-size:14px;color:var(--mute)}
-.prog i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);opacity:.35;flex:none}
-.prog i.on{background:var(--ink);opacity:1}
-.prog span{margin-inline-start:auto;font-weight:700}
-.shero{background:var(--cc);color:var(--onc);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:0}
-.shero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end}
-.crumb{color:var(--onc);text-decoration:none;font-weight:800;display:inline-flex;align-items:center;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:20px;color:inherit;text-decoration:none;transition:border-color .15s}
+.card:hover{border-color:var(--ink)}
+.chead{display:flex;gap:12px;align-items:center}
+.mono{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--band);display:grid;place-items:center;font:700 21px/1 'Frank Ruhl Libre',Georgia,serif}
+.who{font-size:14px;color:var(--mute);line-height:1.4}
+.who b{display:block;color:var(--ink);font-size:16px}
+.card h3{font-size:25px}
+.quote{font:500 17px/1.55 'Frank Ruhl Libre',Georgia,serif;color:var(--mute);margin:0}
+.cfoot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.ticks{display:flex;gap:4px}
+.ticks i{width:14px;height:14px;border:1px solid var(--mute);border-radius:2px}
+.ticks i.r{background:var(--ok);border-color:var(--ok)}
+.ticks i.w{background:var(--acc);border-color:var(--acc)}
+.ticks i.o{background:var(--band);border-color:var(--band)}
+.cfoot span{margin-inline-start:auto;white-space:nowrap}
+.shero{padding-bottom:clamp(28px,4vw,48px)}
+.shero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;align-items:end}
+.crumb{color:#fff;text-decoration:none;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
 .crumb:hover{text-decoration:underline}
-.shero h1{font-size:clamp(32px,4.6vw,54px);margin-top:4px}
-.shero .meta2{margin:8px 0 28px;font-weight:600;opacity:.85}
-.sscene{display:flex;align-items:flex-end;gap:16px}
-.sscene .av{width:170px;height:170px;flex:none}
-.sscene .bubble{font-size:clamp(26px,3vw,36px);max-width:15em;padding:12px 20px;margin-bottom:40px}
+.shero h1{font-size:clamp(34px,4.6vw,54px);font-weight:900;margin-top:4px}
+.meta2{margin:10px 0 0;color:#c3d8de}
+.pull{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;border-inline-start:3px solid #ff7a5c;padding-inline-start:20px}
+.pull .mono{width:56px;height:56px;font-size:26px;background:rgba(255,255,255,.12);color:#fff}
+.pull q{quotes:none;font:500 clamp(22px,2.6vw,30px)/1.35 'Frank Ruhl Libre',Georgia,serif}
+.pull figcaption{grid-column:2;font-size:14px;color:#c3d8de}
 .layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,44px);align-items:start}
-.side{position:sticky;top:16px;display:grid;gap:18px}
-.page{position:relative;background-color:var(--paper);background-image:repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px);border:1px solid var(--line);border-radius:6px 16px 16px 6px;padding:32px 74px 32px 26px;line-height:32px;box-shadow:0 14px 34px rgba(27,19,64,.09)}
-.page::before{content:'';position:absolute;top:0;bottom:0;right:58px;width:2px;background:#ff6b6b;opacity:.6}
-.page::after{content:'';position:absolute;right:17px;top:48px;bottom:48px;width:20px;background:radial-gradient(circle,var(--soft) 0 7px,transparent 8px) center/20px 33.33% repeat-y}
-.page .tag{margin:4px 0}
-.page h2{font-size:26px;line-height:32px}
-.page .meta{margin:0 0 32px;color:var(--mute);font-size:15px}
-.story{font:18px/32px 'Frank Ruhl Libre',Georgia,serif;margin:0 0 32px}
+.side{position:sticky;top:16px;display:grid;gap:16px}
+.page{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:clamp(20px,2.4vw,30px)}
+.fileno{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+.page h2{font-size:28px}
+.page .meta{margin:4px 0 18px;color:var(--mute);font-size:15px}
+.story{font:400 18px/1.8 'Frank Ruhl Libre',Georgia,serif;margin:0 0 14px}
 .story:last-child{margin-bottom:0}
-.reads{background:var(--soft);border-radius:18px;padding:18px 20px}
-.reads h3,.lib h3{font:800 16px Assistant,sans-serif;margin:0 0 8px}
+.reads{background:var(--tint);border-radius:10px;padding:18px 20px}
+.reads h3{font:600 15px 'IBM Plex Sans Hebrew',sans-serif;margin:0 0 10px}
 .ref{margin:0 0 12px;font-size:15px;line-height:1.5}
 .ref:last-child{margin:0}
-.ref b{display:block}
+.ref b{display:block;font-weight:600}
 .ref ul{margin:6px 0 0;padding-inline-start:18px;color:var(--mute)}
-.steps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.step{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:800 16px Assistant,sans-serif;cursor:pointer}
-.step.cur{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.step{width:42px;height:42px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 16px 'IBM Plex Sans Hebrew',sans-serif;cursor:pointer}
+.step.cur{border:2px solid var(--ink)}
 .step.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.step.bad{background:var(--bad);border-color:var(--bad);color:#fff}
-.step.done{background:var(--accent);border-color:var(--accent);color:#fff}
-.pts{margin-inline-start:auto;font-weight:800;background:var(--soft);border-radius:999px;padding:7px 16px;white-space:nowrap}
-.q,.chat,.sum{border:1px solid var(--line);border-radius:22px;background:var(--paper);padding:clamp(18px,2.6vw,28px);position:relative}
-.qhead{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:8px}
-.qhead .tag{background:var(--soft);color:var(--ink)}
-.q h3{font:800 21px/1.45 Assistant,sans-serif;margin:0 0 16px}
-.chat h3,.sum h3{font:400 24px/1.2 'Secular One',sans-serif;margin:0 0 12px}
+.step.bad{background:var(--acc);border-color:var(--acc);color:#fff}
+.step.done{background:var(--band);border-color:var(--band);color:#fff}
+.step.cur.ok,.step.cur.bad,.step.cur.done{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.pts{margin-inline-start:auto;font-weight:600;white-space:nowrap;color:var(--mute)}
+.q,.chat,.sum{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:clamp(18px,2.6vw,28px);position:relative}
+.qhead{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:8px}
+.qhead .tag{border:1px solid var(--line);border-radius:4px;padding:0 8px;line-height:24px}
+.q h3{font:600 20px/1.5 'IBM Plex Sans Hebrew',sans-serif;margin:0 0 16px}
+.chat h3,.sum h3{font-size:26px;margin:0 0 10px}
 .opts{display:grid;gap:10px}
-.opt{position:relative;display:flex;gap:12px;align-items:flex-start;text-align:right;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:16px/1.55 Assistant,sans-serif;cursor:pointer;min-height:50px;transition:border-color .15s,background .15s,transform .15s}
-.opt:hover:not(:disabled){border-color:var(--accent);background:var(--soft);transform:translateX(-3px)}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:right;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:16px/1.6 'IBM Plex Sans Hebrew',sans-serif;cursor:pointer;min-height:50px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--ink);background:var(--tint)}
 .opt:disabled{cursor:default}
-.opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:15px}
+.opt .l{flex:none;width:28px;height:28px;border-radius:4px;background:var(--tint);display:grid;place-items:center;font-weight:600;font-size:15px}
 .opt.ok{border-color:var(--ok);background:var(--ok-soft)}
 .opt.ok .l{background:var(--ok);color:#fff}
 .opt.bad{border-color:var(--bad);background:var(--bad-soft)}
 .opt.bad .l{background:var(--bad);color:#fff}
-.opt.dim{opacity:.5}
-.why{margin-top:12px;padding:12px 16px;border-radius:14px;border-inline-start:5px solid var(--ok);background:var(--ok-soft);font-size:16px}
+.opt.dim{opacity:.55}
+.why{margin-top:12px;padding:12px 16px;border-inline-start:4px solid var(--ok);background:var(--ok-soft);font-size:16px}
 .why.badw{border-color:var(--bad);background:var(--bad-soft)}
 .why b{display:block}
-textarea{display:block;width:100%;min-height:140px;resize:vertical;font:16px/1.6 Assistant,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+textarea{display:block;width:100%;min-height:140px;resize:vertical;font:16px/1.6 'IBM Plex Sans Hebrew',sans-serif;padding:12px 14px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea:focus{outline:2px solid var(--band);outline-offset:1px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
-.btn{min-height:46px;padding:9px 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:800 16px Assistant,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:transform .12s}
-.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn{min-height:46px;padding:9px 20px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 16px 'IBM Plex Sans Hebrew',sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover:not(:disabled){background:var(--band);border-color:var(--band);color:#fff}
 .btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover:not(:disabled){background:var(--tint);color:var(--ink);border-color:var(--ink)}
 .btn.next{margin-inline-start:auto}
-.btn:disabled{opacity:.45;cursor:default;transform:none}
-.card:focus-visible,.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.step:focus-visible,.crumb:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn:disabled{opacity:.45;cursor:default}
+.card:focus-visible,.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.step:focus-visible,.crumb:focus-visible,.mcol:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 .keys{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
-.keys label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:9px 12px;border-radius:12px;background:var(--soft);font-size:16px}
-.keys input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--accent);flex:none}
-.ai{margin-top:14px;padding:16px 18px;border-radius:16px;border:2px solid var(--accent);background:var(--soft);font-size:16px}
-.ai h4{margin:12px 0 2px;font:800 15px Assistant,sans-serif;color:var(--accent)}
+.keys label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:9px 12px;border-radius:8px;background:var(--tint);font-size:16px}
+.keys input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--band);flex:none}
+.ai{margin-top:14px;padding:16px 18px;border-inline-start:4px solid var(--band);background:var(--tint);font-size:16px}
+.ai h4{margin:12px 0 2px;font:600 15px 'IBM Plex Sans Hebrew',sans-serif;color:var(--band)}
 .ai ul{margin:0;padding-inline-start:20px}
 .ai p{margin:0}
-.score{display:flex;gap:5px;align-items:center;font-weight:800}
-.score i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}
-.score i.on{background:var(--accent)}
-.score span{margin-inline-start:6px}
+.score{display:flex;gap:4px;align-items:center;font-weight:600}
+.score i{width:14px;height:14px;border:1px solid var(--band);border-radius:2px}
+.score i.on{background:var(--band)}
+.score span{margin-inline-start:8px}
 .wait{display:flex;gap:10px;align-items:center}
-.wait::before{content:'';width:16px;height:16px;border-radius:50%;border:3px solid var(--accent);border-top-color:transparent;animation:spin .8s linear infinite;flex:none}
+.wait::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid var(--band);border-top-color:transparent;animation:spin .8s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
-.burst{position:absolute;left:50%;top:50%;pointer-events:none}
-.burst i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--c);animation:burst .8s ease-out forwards}
-@keyframes burst{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-.plus{position:absolute;left:18px;top:-12px;font:800 18px Assistant,sans-serif;color:var(--ok);animation:up 1.1s ease-out forwards;pointer-events:none}
-@keyframes up{from{transform:translateY(8px);opacity:0}30%{opacity:1}to{transform:translateY(-22px);opacity:0}}
-.sum{background:var(--cc);color:var(--onc);border:0}
-.sum .big{display:flex;flex-wrap:wrap;gap:12px 30px;margin:0 0 16px}
-.sum .big div{font-size:14px;font-weight:700}
-.sum .big b{display:block;font:400 34px/1.1 'Secular One',sans-serif}
-.sum label{display:block;font-weight:800;margin-bottom:6px}
-.sum textarea{background:#fff;color:#1b1340;border-color:transparent}
-.sum .btn{background:#1b1340;color:#fff;border-color:#1b1340}
+.plus{position:absolute;left:20px;top:14px;font:700 18px 'Frank Ruhl Libre',serif;color:var(--ok);animation:up 1.1s ease-out forwards;pointer-events:none}
+@keyframes up{from{transform:translateY(6px);opacity:0}30%{opacity:1}to{transform:translateY(-14px);opacity:0}}
+.sum{background:var(--tint);border-color:var(--tint)}
+.sum .big{display:flex;flex-wrap:wrap;gap:12px 36px;margin:0 0 18px}
+.sum .big div{font-size:14px;color:var(--mute)}
+.sum .big b{display:block;font:700 32px/1.15 'Frank Ruhl Libre',Georgia,serif;color:var(--ink)}
+.sum label{display:block;font-weight:600;margin-bottom:6px}
 .msgs{display:flex;flex-direction:column;gap:12px;max-height:460px;overflow-y:auto;padding:4px 2px}
 .mrow{display:flex;gap:8px;align-items:flex-end}
 .mrow.them{flex-direction:row-reverse}
-.mrow .av{width:36px;height:36px;flex:none}
-.msg{max-width:82%;padding:9px 14px;border-radius:18px;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg small{display:block;font-size:13px;font-weight:800;opacity:.8}
-.mrow.me .msg{background:var(--ink);color:var(--bg);border-bottom-right-radius:5px}
-.mrow.them .msg{background:var(--cc);color:var(--onc);border-bottom-left-radius:5px}
+.mrow .mono{width:34px;height:34px;font-size:16px}
+.msg{max-width:82%;padding:9px 14px;border-radius:12px;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.mrow.me .msg{background:var(--ink);color:var(--bg)}
+.mrow.them .msg{background:var(--tint)}
 .chatin{display:flex;gap:8px;margin-top:14px;align-items:flex-end}
 .chatin textarea{min-height:54px;height:54px}
-.lib{background:var(--soft)}
-.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:22px}
-.lcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
-.lcard .yr{font:400 15px 'Secular One',sans-serif;color:var(--accent)}
-.lcard h3{font:800 18px/1.4 Assistant,sans-serif;margin:0}
+.lib{background:var(--tint)}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:24px}
+.lcard{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.lcard .yr{font-size:14px;color:var(--mute)}
+.lcard h3{font:600 18px/1.45 'IBM Plex Sans Hebrew',sans-serif;margin:0}
+.lcard h3 a{color:var(--band)}
 .lcard .src{font-size:14px;color:var(--mute)}
 .lcard ul{margin:4px 0 0;padding-inline-start:18px;font-size:15px}
-.lcard .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
-.mini{font:700 13px/26px Assistant,sans-serif;background:var(--cc);color:var(--onc);border-radius:999px;padding:0 10px;text-decoration:none}
+.lcard .links{margin-top:auto;padding-top:10px;font-size:14px;color:var(--mute)}
+.lcard .links a{color:var(--ink)}
 .foot{color:var(--mute);font-size:14px}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
 .foot p{margin:0;max-width:62em}
-.linkbtn{background:none;border:0;color:var(--mute);font:700 14px Assistant,sans-serif;text-decoration:underline;cursor:pointer;min-height:40px}
+.linkbtn{background:none;border:0;color:var(--mute);font:500 14px 'IBM Plex Sans Hebrew',sans-serif;text-decoration:underline;cursor:pointer;min-height:40px}
 .linkbtn.warn{color:var(--bad)}
 @media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:relative;top:0}}
 @media(max-height:860px){.side{position:relative;top:0}}
-@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.art{min-height:260px;order:2}.level{margin-bottom:0}.shero .wrap{grid-template-columns:minmax(0,1fr)}.sscene{justify-content:flex-start}.sscene .av{width:120px;height:120px}.sscene .bubble{margin-bottom:28px}}
-@media(max-width:520px){.page{padding:32px 52px 32px 16px}.page::before{right:40px}.page::after{right:11px;width:16px;background-size:16px 33.33%}.msg{max-width:88%}.stat b{font-size:24px}.step{width:38px;height:38px}}
+@media(max-width:860px){.hero .wrap,.shero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.cells i{height:18px}.mcol b{font-size:14px}.stat b{font-size:24px}.msg{max-width:88%}.step{width:38px;height:38px}.legend{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -492,11 +498,10 @@ const save = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch 
 
 const app = document.getElementById('app');
 const L = 'אבגד';
-const PAL = ['#ff8a65','#b9a6ff','#5fd3b0','#ff9cc8','#ffcc4d','#7cc8ff'];
 const CATS = [...new Set(S.map(s => s.cat))];
-const colorOf = cat => PAL[CATS.indexOf(cat) % PAL.length];
 const LEVELS = [[0,'מוסמכים בתחילת הדרך'],[60,'מדריכים בהתהוות'],[160,'מדריכים מיומנים'],[280,'מדריכים של מדריכים']];
-let sample = null, aiOff = false, filter = 'הכול', cur = null, qi = 0, resetArm = false, avN = 0;
+const API = '/api/ai';
+let sample = null, backend = false, aiOff = false, filter = 'הכול', cur = null, qi = 0, resetArm = false;
 const chats = {};
 
 const qid = (s, i) => s.id + '-' + i;
@@ -504,8 +509,11 @@ const ans = id => st.a[id] || (st.a[id] = {});
 const isDone = (q, a) => !!a && (q.t === 'mc' ? a.c != null : !!(a.checked || a.ai));
 const doneCount = s => s.qs.filter((q, i) => isDone(q, st.a[qid(s, i)])).length;
 const findQ = id => { const k = id.lastIndexOf('-'); const s = S.find(x => x.id === id.slice(0, k)); return [s, +id.slice(k + 1)]; };
-const aiReady = () => !!sample && !aiOff;
+const aiReady = () => (!!sample || backend) && !aiOff;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const num = n => String(n).padStart(2, '0');
+const mono = s => `<span class="mono" aria-hidden="true">${s.intern[0]}</span>`;
+const cellOf = (q, a) => !isDone(q, a) ? '' : q.t === 'mc' ? (q.o[a.c].ok ? 'r' : 'w') : 'o';
 
 function qPts(q, a) {
   if (!a) return 0;
@@ -525,66 +533,48 @@ function level(p) {
   return {name: LEVELS[i][1], next: next && next[1], need: next ? next[0] - p : 0, pct: next ? Math.round((p - LEVELS[i][0]) / (next[0] - LEVELS[i][0]) * 100) : 100};
 }
 
-/* ---------- drawings ---------- */
-function avatar(a, bg) {
-  const id = 'av' + (avN++);
-  const ink = '#1b1340';
-  const back = {long:`<path d="M33 50C33 20 87 20 87 50L91 100C76 108 44 108 29 100Z" fill="${a.hc}"/>`, bob:`<path d="M32 50C32 20 88 20 88 50L89 76C80 81 40 81 31 76Z" fill="${a.hc}"/>`}[a.h] || '';
-  const top = {
-    long:`<path d="M35 49C34 22 86 22 85 49C78 36 60 31 35 49Z" fill="${a.hc}"/>`,
-    bob:`<path d="M34 50C33 22 87 22 86 50C80 40 70 36 60 37C50 36 40 40 34 50Z" fill="${a.hc}"/>`,
-    short:`<path d="M36 47C33 22 87 22 84 47C80 36 70 32 60 33C50 32 40 36 36 47Z" fill="${a.hc}"/>`,
-    bun:`<circle cx="60" cy="21" r="11" fill="${a.hc}"/><path d="M36 48C34 24 86 24 84 48C78 37 66 33 60 33C52 33 42 37 36 48Z" fill="${a.hc}"/>`,
-    curly:[34,42,50,58,66,74,82].map((x, k) => `<circle cx="${x + (k % 2 ? 1 : -1)}" cy="${33 + (k === 0 || k === 6 ? 8 : k % 2 ? -2 : 2)}" r="9" fill="${a.hc}"/>`).join(''),
-    buzz:`<path d="M37 44C38 26 82 26 83 44C76 38 44 38 37 44Z" fill="${a.hc}"/><path d="M41 56C43 79 77 79 79 56C72 67 48 67 41 56Z" fill="${a.hc}"/>`
-  }[a.h];
-  return `<svg class="av" viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="60" cy="60" r="60" fill="${bg}"/>${back}<rect x="52" y="66" width="16" height="22" rx="7" fill="${a.sk}"/><path d="M16 124C16 94 36 82 60 82C84 82 104 94 104 124Z" fill="${a.sh}"/><path d="M50 82Q60 92 70 82" fill="none" stroke="rgba(27,19,64,.25)" stroke-width="3"/><circle cx="60" cy="50" r="24" fill="${a.sk}"/>${top}<circle cx="51" cy="52" r="2.6" fill="${ink}"/><circle cx="69" cy="52" r="2.6" fill="${ink}"/><circle cx="46" cy="59" r="4" fill="#ff7a7a" opacity=".28"/><circle cx="74" cy="59" r="4" fill="#ff7a7a" opacity=".28"/><path d="M54 61Q60 65.5 66 61" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/></g></svg>`;
+/* ---------- AI: Claude inside claude.ai, or the site's own server elsewhere ---------- */
+async function probeBackend() {
+  if (!/^https?:$/.test(location.protocol)) return false;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(API, {signal: ctl.signal}); clearTimeout(t);
+    if (!r.ok) return false;
+    const j = await r.json(); return !!j.ready;
+  } catch (e) { return false; }
 }
-
-function heroArt() {
-  const sun = '#ffcc4d', coral = '#ff8a65', mint = '#5fd3b0', lilac = '#b9a6ff', pink = '#ff9cc8', sky = '#7cc8ff';
-  const leaves = [[-38,0],[-18,-14],[4,-20],[24,-10],[38,6],[-8,-34],[16,-36]].map(([dx, dy], k) => `<ellipse cx="${572 + dx * .7}" cy="${230 + dy}" rx="11" ry="26" fill="${k % 2 ? mint : '#3fb893'}" transform="rotate(${dx * 1.1} ${572 + dx * .7} ${230 + dy})"/>`).join('');
-  return `<svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="איור: חדר הדרכה עם שתי כורסאות, מדריך ומתמחה ובועות דיבור">
-  <rect x="0" y="0" width="640" height="420" fill="#1b1340"/>
-  <rect x="236" y="34" width="168" height="126" rx="14" fill="#2b2170"/>
-  <rect x="248" y="46" width="144" height="102" rx="8" fill="#3a2f8f"/>
-  <circle cx="352" cy="86" r="20" fill="${sun}"/>
-  <path d="M248 128C280 112 300 120 322 110C346 100 370 112 392 104L392 148L248 148Z" fill="#4f43a8"/>
-  <rect x="318" y="46" width="4" height="102" fill="#2b2170"/><rect x="248" y="95" width="144" height="4" fill="#2b2170"/>
-  <rect x="54" y="62" width="88" height="64" rx="6" fill="#2b2170"/><rect x="62" y="70" width="72" height="48" rx="3" fill="${pink}"/><circle cx="84" cy="90" r="9" fill="${sun}"/><path d="M62 118L88 96L104 108L118 98L134 112L134 118Z" fill="#c45f9a"/>
-  <rect x="0" y="318" width="640" height="102" fill="#241a5e"/>
-  <ellipse cx="320" cy="352" rx="236" ry="30" fill="${lilac}" opacity=".35"/>
-  <ellipse cx="320" cy="352" rx="170" ry="18" fill="none" stroke="${lilac}" stroke-opacity=".5" stroke-width="3" stroke-dasharray="2 10"/>
-  <rect x="551" y="252" width="44" height="58" rx="8" fill="${coral}"/><rect x="547" y="248" width="52" height="12" rx="5" fill="#e8734f"/>${leaves}
-  <g>
-   <rect x="94" y="178" width="46" height="138" rx="22" fill="#e8734f"/>
-   <rect x="160" y="132" width="58" height="92" rx="28" fill="${lilac}"/>
-   <circle cx="186" cy="114" r="28" fill="#f1c6a2"/>
-   <path d="M158 112C156 80 214 78 214 108C204 96 186 90 158 112Z" fill="#5a3a22"/>
-   <circle cx="198" cy="114" r="3" fill="#1b1340"/><path d="M196 126Q203 129 208 124" fill="none" stroke="#1b1340" stroke-width="2.4" stroke-linecap="round"/>
-   <rect x="112" y="250" width="138" height="46" rx="18" fill="${coral}"/>
-   <rect x="150" y="226" width="110" height="34" rx="17" fill="#ffa384"/>
-   <rect x="208" y="214" width="34" height="24" rx="4" fill="#fff" transform="rotate(-10 225 226)"/>
-   <rect x="122" y="294" width="12" height="28" rx="5" fill="#c85a3a"/><rect x="226" y="294" width="12" height="28" rx="5" fill="#c85a3a"/>
-  </g>
-  <g>
-   <rect x="500" y="178" width="46" height="138" rx="22" fill="#3fb893"/>
-   <rect x="422" y="136" width="58" height="88" rx="28" fill="${sky}"/>
-   <circle cx="452" cy="118" r="27" fill="#c99470"/>
-   ${[428,438,448,458,468,478].map((x, k) => `<circle cx="${x}" cy="${98 + (k % 2 ? -4 : 2)}" r="10" fill="#24170f"/>`).join('')}
-   <circle cx="441" cy="120" r="3" fill="#1b1340"/><path d="M433 132Q438 129 445 131" fill="none" stroke="#1b1340" stroke-width="2.4" stroke-linecap="round"/>
-   <rect x="390" y="250" width="138" height="46" rx="18" fill="${mint}"/>
-   <rect x="380" y="226" width="110" height="34" rx="17" fill="#8fe3c9"/>
-   <rect x="402" y="294" width="12" height="28" rx="5" fill="#2f9a7a"/><rect x="506" y="294" width="12" height="28" rx="5" fill="#2f9a7a"/>
-  </g>
-  <ellipse cx="320" cy="266" rx="44" ry="10" fill="${sun}"/><rect x="315" y="268" width="10" height="50" rx="4" fill="#e0b23f"/><ellipse cx="320" cy="318" rx="26" ry="6" fill="#e0b23f"/>
-  <rect x="296" y="246" width="16" height="18" rx="4" fill="#fff"/><path d="M312 250Q319 254 312 259" fill="none" stroke="#fff" stroke-width="3"/>
-  <rect x="330" y="246" width="16" height="18" rx="4" fill="${pink}"/>
-  <path d="M302 240C298 232 308 228 304 220M338 240C334 232 344 228 340 220" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/>
-  <g class="bob1"><rect x="196" y="22" width="104" height="62" rx="24" fill="${lilac}"/><path d="M222 82L214 100L240 84Z" fill="${lilac}"/><text x="248" y="68" text-anchor="middle" font-family="Secular One,Assistant,sans-serif" font-size="40" fill="#1b1340">?</text></g>
-  <g class="bob2"><rect x="420" y="20" width="118" height="62" rx="24" fill="${sun}"/><path d="M450 80L446 100L470 82Z" fill="${sun}"/><circle cx="458" cy="51" r="6" fill="#1b1340"/><circle cx="479" cy="51" r="6" fill="#1b1340"/><circle cx="500" cy="51" r="6" fill="#1b1340"/></g>
-  <style>.bob1{animation:float 4s ease-in-out infinite}.bob2{animation:float 4s ease-in-out -2s infinite}@keyframes float{50%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.bob1,.bob2{animation:none}}</style>
-  </svg>`;
+async function post(body) {
+  let r;
+  try { r = await fetch(API, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}); }
+  catch (e) { throw {code: 'network'}; }
+  if (!r.ok) { let code = r.status === 429 ? 'rate_limited' : 'error'; try { code = (await r.json()).code || code; } catch (e) {} throw {code}; }
+  return r;
+}
+async function llmJSON(prompt) {
+  if (sample) return sample.json(prompt);
+  const j = await (await post({mode: 'json', messages: [{role: 'user', content: prompt}]})).json();
+  const m = String(j.text || '').match(/\{[\s\S]*\}/);
+  if (!m) throw {code: 'bad_json'};
+  try { return JSON.parse(m[0]); } catch (e) { throw {code: 'bad_json'}; }
+}
+async function llmChat(turns, onText) {
+  if (sample) { const r = await sample(turns, {cache: false, effort: 'low', onText: ({text}) => onText(text)}); return r.text; }
+  const r = await post({mode: 'chat', messages: turns});
+  const rd = r.body.getReader(), dec = new TextDecoder();
+  let buf = '', text = '';
+  for (;;) {
+    const {done, value} = await rd.read(); if (done) break;
+    buf += dec.decode(value, {stream: true});
+    let k;
+    while ((k = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
+      if (!line.startsWith('data:')) continue;
+      const d = line.slice(5).trim(); if (d === '[DONE]') continue;
+      try { const c = JSON.parse(d).choices; const delta = c && c[0] && c[0].delta && c[0].delta.content; if (delta) { text += delta; onText(text); } } catch (e) {}
+    }
+  }
+  if (!text.trim()) throw {code: 'empty'};
+  return text;
 }
 
 /* ---------- home ---------- */
@@ -595,8 +585,8 @@ function home() {
   app.innerHTML = `
   <header class="band hero"><div class="wrap">
     <div>
-      <h1>סימולטור <span>הדרכה</span></h1>
-      <p class="lead">חדר תרגול למוסמכים להדרכה בפסיכולוגיה חינוכית. מתמחים מדומים מביאים דילמות מהשטח, ואתם עונים בתור המדריכים: בשאלות בחירה, בשאלות פתוחות ובשיחה חיה.</p>
+      <h1>סימולטור הדרכה</h1>
+      <p class="lead">חדר תרגול למוסמכים להדרכה בפסיכולוגיה חינוכית. ארבעה־עשר מתמחים מדומים מביאים דילמות מהשטח, ואתם עונים בתור המדריכים: בשאלות בחירה, בשאלות פתוחות ובשיחה חיה.</p>
       <div class="level">
         <div class="lv-top"><span class="lv-name">${lv.name}</span><span class="lv-pts">${t.pts} נקודות</span></div>
         <div class="bar" role="progressbar" aria-label="התקדמות לרמה הבאה" aria-valuenow="${lv.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${lv.pct}%"></i></div>
@@ -608,14 +598,18 @@ function home() {
         </div>
       </div>
     </div>
-    <div class="art">${heroArt()}</div>
+    <div class="record">
+      <h2>יומן התרגול: עמודה לכל מתמחה, משבצת לכל שאלה</h2>
+      <div class="matrix">${S.map(s => `<a class="mcol" href="#s-${s.id}" title="${s.intern}: ${s.title}" aria-label="${s.intern}, ${s.title}: ${doneCount(s)} מתוך ${s.qs.length} שאלות"><span class="cells">${s.qs.map((q, i) => `<i class="${cellOf(q, st.a[qid(s, i)])}"></i>`).join('')}</span><b>${s.intern[0]}</b></a>`).join('')}</div>
+      <ul class="legend"><li><i style="background:#fff"></i>נכון</li><li><i style="background:#ff7a5c;border-color:#ff7a5c"></i>לא נכון</li><li><i style="background:#8fc9d6;border-color:#8fc9d6"></i>פתוחה שנענתה</li><li><i></i>טרם נענתה</li></ul>
+    </div>
   </div></header>
   <section class="band"><div class="wrap">
-    <h2 class="sec">${list.length} מתמחים מחכים לכם</h2>
-    <p class="sub">כל כרטיס הוא מתמחה עם דילמה. ${filter === 'הכול' ? 'אפשר לסנן לפי נושא.' : 'מציג: ' + filter}</p>
+    <h2 class="sec">${filter === 'הכול' ? 'תיקי המקרים' : filter}</h2>
+    <p class="sub">כל תיק הוא מתמחה עם דילמה. ${list.length === S.length ? 'אפשר לסנן לפי נושא.' : `${list.length} תיקים בנושא הזה.`}</p>
     <div class="chips" role="group" aria-label="סינון לפי נושא">
       <button class="chip" data-act="filter" data-c="הכול" aria-pressed="${filter === 'הכול'}">הכול</button>
-      ${CATS.map(c => `<button class="chip" style="--cc:${colorOf(c)}" data-act="filter" data-c="${c}" aria-pressed="${c === filter}"><i></i>${c}</button>`).join('')}
+      ${CATS.map(c => `<button class="chip" data-act="filter" data-c="${c}" aria-pressed="${c === filter}">${c}</button>`).join('')}
     </div>
     <div class="grid">${list.map(card).join('')}</div>
   </div></section>
@@ -631,16 +625,13 @@ function home() {
 }
 
 function card(s) {
-  const n = doneCount(s), m = s.qs.length, cc = colorOf(s.cat);
+  const n = doneCount(s), m = s.qs.length;
   const status = n === m ? `הושלם · ${scenPts(s)} נק׳` : n ? `${n} מתוך ${m}` : s.lvl;
-  return `<a class="card" href="#s-${s.id}" style="--cc:${cc}">
-    <div class="scene">${avatar(s.av, 'rgba(255,255,255,.35)')}<span class="bubble">„${s.quote}״</span></div>
-    <div class="cbody">
-      <span class="tag">${s.cat}</span>
-      <h3>${s.title}</h3>
-      <span class="who">${s.intern}, ${s.meta}</span>
-      <span class="prog">${s.qs.map((q, i) => `<i class="${isDone(q, st.a[qid(s, i)]) ? 'on' : ''}"></i>`).join('')}<span>${status}</span></span>
-    </div>
+  return `<a class="card" href="#s-${s.id}">
+    <div class="chead">${mono(s)}<span class="who"><b>${s.intern}</b>${s.meta}</span></div>
+    <h3>${s.title}</h3>
+    <p class="quote">„${s.quote}״</p>
+    <div class="cfoot"><span class="ticks">${s.qs.map((q, i) => `<i class="${cellOf(q, st.a[qid(s, i)])}"></i>`).join('')}</span>${s.cat}<span>${status}</span></div>
   </a>`;
 }
 
@@ -652,34 +643,34 @@ function libCard(k) {
     <h3>${r.u ? `<a href="${r.u}">${r.t}</a>` : r.t}</h3>
     <span class="src">${r.s}${r.extra ? ' · מקור נוסף, לא מרשימת הקורס' : ''}</span>
     ${r.ideas ? `<ul>${r.ideas.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
-    <div class="links">${uses.map(s => `<a class="mini" style="--cc:${colorOf(s.cat)}" href="#s-${s.id}">${s.title}</a>`).join('')}</div>
+    ${uses.length ? `<div class="links">בתרחישים: ${uses.map(s => `<a href="#s-${s.id}">${s.title}</a>`).join(', ')}</div>` : ''}
   </article>`;
 }
 
 /* ---------- scenario ---------- */
 function view(s) {
   if (cur !== s) { cur = s; qi = Math.max(0, s.qs.findIndex((q, i) => !isDone(q, st.a[qid(s, i)]))); }
-  const idx = S.indexOf(s), cc = colorOf(s.cat);
+  const idx = S.indexOf(s);
   app.innerHTML = `
-  <header class="band shero" style="--cc:${cc}"><div class="wrap">
+  <header class="band shero"><div class="wrap">
     <div>
-      <a class="crumb" href="#">→ כל המתמחים</a>
+      <a class="crumb" href="#">→ כל התיקים</a>
       <h1>${s.title}</h1>
-      <p class="meta2">${s.cat} · ${s.lvl} · תרחיש ${idx + 1} מתוך ${S.length}</p>
+      <p class="meta2">${s.cat} · ${s.lvl} · תיק ${num(idx + 1)} מתוך ${S.length}</p>
     </div>
-    <div class="sscene">${avatar(s.av, 'rgba(255,255,255,.35)')}<span class="bubble">„${s.quote}״</span></div>
+    <figure class="pull">${mono(s)}<q>„${s.quote}״</q><figcaption>${s.intern}, ${s.meta}</figcaption></figure>
   </div></header>
-  <section class="band" style="--cc:${cc}"><div class="wrap layout">
+  <section class="band"><div class="wrap layout">
     <div class="side">
       <article class="page" aria-label="תיאור המקרה">
-        <span class="tag">תיק מקרה</span>
+        <div class="fileno"><span>תיק מקרה ${num(idx + 1)}</span><span>${s.cat}</span></div>
         <h2>${s.intern}</h2>
         <p class="meta">${s.meta}</p>
         ${s.story.map(p => `<p class="story">${p}</p>`).join('')}
       </article>
       <aside class="reads"><h3>לקריאה</h3>${s.rd.map(k => { const r = R[k]; return `<div class="ref"><b>${r.a} (${r.y})</b>${r.u ? `<a href="${r.u}">${r.t}</a>` : r.t}${r.ideas ? `<ul>${r.ideas.slice(0, 2).map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</div>`; }).join('')}</aside>
     </div>
-    <div class="qs" style="display:grid;gap:20px">
+    <div style="display:grid;gap:20px">
       <div><div class="steps" id="steps"></div><div class="q" id="qbox"></div></div>
       <div id="sum"></div>
       <div class="chat" id="chat"></div>
@@ -715,7 +706,7 @@ function renderQ(s) {
     if (done) {
       const ch = q.o[a.c];
       fb = ch.ok
-        ? `<div class="why" role="status"><b>נכון!</b>${ch.why}</div>`
+        ? `<div class="why" role="status"><b>נכון.</b>${ch.why}</div>`
         : `<div class="why badw" role="status"><b>לא בדיוק.</b>${ch.why}</div><div class="why"><b>התשובה המיטבית: ${L[ci]}.</b>${q.o[ci].why}</div><div class="btns"><button class="btn ghost" data-act="retry" data-q="${id}">לנסות שוב</button></div>`;
     }
     box.innerHTML = head + `<div class="opts">${opts}</div>` + fb + nav;
@@ -725,7 +716,7 @@ function renderQ(s) {
     <label class="sr" for="t-${id}">התשובה שלכם</label>
     <textarea id="t-${id}" data-in="ans" data-q="${id}" placeholder="כתבו כאן את התשובה, כאילו אתם בחדר ההדרכה…"></textarea>
     <div class="btns">
-      <button class="btn ai-btn" data-act="ai" data-q="${id}"${aiReady() ? '' : ' hidden'}>${a.ai ? 'משוב חדש מ־Claude' : 'קבלת משוב מ־Claude'}</button>
+      <button class="btn ai-btn" data-act="ai" data-q="${id}"${aiReady() ? '' : ' hidden'}>${a.ai ? 'משוב חדש מה־AI' : 'קבלת משוב מה־AI'}</button>
       <button class="btn ghost" data-act="keys" data-q="${id}"${a.showKeys ? ' hidden' : ''}>השוואה לנקודות מפתח</button>
     </div>
     <div class="out"></div>` + nav;
@@ -742,18 +733,10 @@ function renderQ(s) {
   }
 }
 
-function celebrate(btn, pts) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const b = el('span', 'burst');
-  for (let k = 0; k < 12; k++) {
-    const ang = k / 12 * Math.PI * 2, r = 50 + (k % 3) * 18, d = el('i');
-    d.style.cssText = `--dx:${Math.cos(ang) * r}px;--dy:${Math.sin(ang) * r * .6}px;--c:${PAL[k % PAL.length]}`;
-    b.append(d);
-  }
-  btn.append(b);
+function plus(pts) {
   const box = document.getElementById('qbox');
-  if (box && pts) { const p = el('span', 'plus', '+' + pts); box.append(p); setTimeout(() => p.remove(), 1200); }
-  setTimeout(() => b.remove(), 900);
+  if (!box || !pts || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const p = el('span', 'plus', '+' + pts); box.append(p); setTimeout(() => p.remove(), 1200);
 }
 
 function aiBox(r) {
@@ -781,17 +764,18 @@ function readingsFor(s) {
   return s.rd.map(k => { const r = R[k]; return `- ${r.a} (${r.y}), ${r.t}` + (r.ideas ? `. רעיונות מרכזיים מהמקור: ${r.ideas.join(' ')}` : ' (לא נקרא לצורך הכלי: הפנה/י אליו לפי נושאו בלבד)'); }).join('\n');
 }
 
-const JSON_SPEC = 'החזר/י רק JSON בצורה: {"score": מספר שלם 1-5, "strengths": ["..."], "missing": ["..."], "tip": "...", "concept": "..."}. strengths ו-missing: עד 3 משפטים קצרים כל אחד. tip: משפט אחד עם ניסוח מוצע שאפשר להגיד למתמחה. concept: מושג אחד מתיאוריית ההדרכה שרלוונטי כאן, עם משפט הסבר והפניה למקור אחד מרשימת הקורס שלמטה (שם המחבר והשנה). אל תייחס/י למקור טענות שלא מופיעות ברעיונות המרכזיים שלו. כתוב/י בעברית, בפנייה ברבים („ניסחתם״, „כדאי לכם״), בטון חם, מקצועי וישיר.';
+const JSON_SPEC = 'החזר/י רק JSON תקין, בלי שום טקסט לפניו או אחריו, בצורה: {"score": מספר שלם 1-5, "strengths": ["..."], "missing": ["..."], "tip": "...", "concept": "..."}. strengths ו-missing: עד 3 משפטים קצרים כל אחד. tip: משפט אחד עם ניסוח מוצע שאפשר להגיד למתמחה. concept: מושג אחד מתיאוריית ההדרכה שרלוונטי כאן, עם משפט הסבר והפניה למקור אחד מרשימת הקורס שלמטה (שם המחבר והשנה). אל תייחס/י למקור טענות שלא מופיעות ברעיונות המרכזיים שלו. כתוב/י בעברית, בפנייה ברבים („ניסחתם״, „כדאי לכם״), בטון חם, מקצועי וישיר.';
 
 function errText(e) {
   const code = e && e.code;
-  if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(code)) {
+  if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'not_configured'].includes(code)) {
     aiOff = true;
     document.querySelectorAll('.ai-btn').forEach(b => b.hidden = true);
-    return 'אין גישה ל־Claude בתצוגה הזו. אפשר להשוות לנקודות המפתח.';
+    return 'המשוב הממוחשב לא זמין כרגע. אפשר להשוות לנקודות המפתח.';
   }
   if (code === 'rate_limited') return 'יותר מדי בקשות כרגע. נסו שוב בעוד דקה.';
-  if (code === 'refused') return 'Claude לא השיב על הבקשה הזו. נסו לנסח אחרת.';
+  if (code === 'too_long') return 'הטקסט ארוך מדי. קצרו מעט ונסו שוב.';
+  if (code === 'refused') return 'לא התקבלה תשובה לבקשה הזו. נסו לנסח אחרת.';
   return '';
 }
 
@@ -804,7 +788,7 @@ async function askAI(s, i, btn) {
   if (text.length < 15) { out.append(el('p', 'note', 'כתבו לפחות משפט או שניים, ואז בקשו משוב.')); return; }
   a.text = text; save();
   btn.disabled = true;
-  const w = el('div', 'ai'); w.append(el('p', 'wait', 'Claude קורא את התשובה ומכין משוב…')); out.append(w);
+  const w = el('div', 'ai'); w.append(el('p', 'wait', 'קורא את התשובה ומכין משוב…')); out.append(w);
   const prompt = `את/ה מדריך/ה בכיר/ה של מדריכים בפסיכולוגיה חינוכית בישראל. מוסמך/ת להדרכה (מדריך/ה בהכשרה) ענה/תה על שאלה בתרגיל סימולציה.
 
 התרחיש: ${s.intern}, ${s.meta}. ${s.story.join(' ')} המתמחה אמר/ה: „${s.quote}״
@@ -822,9 +806,9 @@ ${readingsFor(s)}
 
 תן/י משוב על התשובה. ${JSON_SPEC}`;
   try {
-    const r = await sample.json(prompt);
+    const r = await llmJSON(prompt);
     a.ai = cleanAI(r); save();
-    if (cur === s && qi === i) { renderQ(s); renderSteps(s); renderSum(s); const plus = el('span', 'plus', '+' + qPts(q, a)); document.getElementById('qbox').append(plus); setTimeout(() => plus.remove(), 1200); }
+    if (cur === s && qi === i) { renderQ(s); renderSteps(s); renderSum(s); plus(qPts(q, a)); }
   } catch (e) {
     if (cur === s && qi === i) { out.textContent = ''; out.append(el('p', 'note', errText(e) || 'המשוב לא הגיע. אפשר לנסות שוב.')); btn.disabled = false; }
   }
@@ -838,7 +822,7 @@ function renderSum(s) {
   s.qs.forEach((q, i) => { const a = st.a[qid(s, i)] || {}; if (q.t === 'mc') { mc++; if (q.o[a.c] && q.o[a.c].ok) right++; } });
   const idx = S.indexOf(s), next = S[(idx + 1) % S.length];
   box.className = 'sum';
-  box.innerHTML = `<h3>סיימתם את התרחיש!</h3>
+  box.innerHTML = `<h3>סיימתם את התיק</h3>
     <div class="big">
       <div><b>${scenPts(s)}/${m * 10}</b>נקודות</div>
       ${mc ? `<div><b>${right}/${mc}</b>תשובות בחירה נכונות</div>` : ''}
@@ -846,7 +830,7 @@ function renderSum(s) {
     </div>
     <label for="refl">מה תיקחו מהתרחיש הזה להדרכה שלכם על ההדרכה?</label>
     <textarea id="refl" data-in="refl" data-s="${s.id}" placeholder="תובנה, שאלה או דילמה שתרצו להביא…"></textarea>
-    <div class="btns"><a class="btn" href="#s-${next.id}">למתמחה הבא: ${next.intern} ←</a></div>`;
+    <div class="btns"><a class="btn" href="#s-${next.id}">לתיק הבא: ${next.intern} ←</a></div>`;
   box.querySelector('textarea').value = st.r[s.id] || '';
 }
 
@@ -868,11 +852,11 @@ function renderChat(s) {
   const c = chats[s.id];
   const title = `<h3>שיחה חיה עם ${s.intern}</h3>`;
   if (!aiReady()) {
-    box.innerHTML = title + `<p class="note">כאן אפשר לנהל שיחת הדרכה חיה עם ${s.intern}, ש־Claude משחק. התרגול זמין כשהעמוד פתוח ב־Claude ומאושרת לו גישה.</p>`;
+    box.innerHTML = title + `<p class="note">כאן אפשר לנהל שיחת הדרכה חיה עם ${s.intern}, שמשוחק/ת על ידי AI. השיחה זמינה כשהאתר מחובר לשירות AI.</p>`;
     return;
   }
   if (!c) {
-    box.innerHTML = title + `<p style="margin:0">Claude ישחק את ${s.intern} ויגיב לאופן שבו אתם מדריכים: שיפוטיות תוביל להתגוננות, וסקרנות תפתח את השיחה. בסוף תקבלו משוב על ההדרכה.</p>
+    box.innerHTML = title + `<p style="margin:0">ה־AI ישחק את ${s.intern} ויגיב לאופן שבו אתם מדריכים: שיפוטיות תוביל להתגוננות, וסקרנות תפתח את השיחה. בסוף תקבלו משוב על ההדרכה.</p>
       <div class="btns"><button class="btn" data-act="chat-start" data-s="${s.id}">להתחיל שיחה</button></div>`;
     return;
   }
@@ -888,14 +872,14 @@ function renderChat(s) {
   if (c.busy) { const b = bubble(s, false, '…'); b.dataset.live = '1'; msgs.append(b); }
   msgs.scrollTop = msgs.scrollHeight;
   const fb = box.querySelector('.cfb');
-  if (c.fbWait) { const w = el('div', 'ai'); w.append(el('p', 'wait', 'Claude קורא את השיחה ומכין משוב…')); fb.append(w); }
+  if (c.fbWait) { const w = el('div', 'ai'); w.append(el('p', 'wait', 'קורא את השיחה ומכין משוב…')); fb.append(w); }
   if (c.fb) fb.append(aiBox(c.fb));
   if (c.err) fb.append(el('p', 'note', c.err));
 }
 
 function bubble(s, me, text) {
   const row = el('div', 'mrow ' + (me ? 'me' : 'them'));
-  if (!me) row.insertAdjacentHTML('beforeend', avatar(s.av, colorOf(s.cat)));
+  if (!me) row.insertAdjacentHTML('beforeend', mono(s));
   const b = el('div', 'msg');
   b.append(el('small', '', me ? 'אתם' : s.intern));
   b.append(el('span', '', text));
@@ -911,13 +895,14 @@ async function chatSend(s) {
   renderChat(s);
   const live = document.querySelector('#chat [data-live] .msg span');
   try {
-    const r = await sample(c.turns, {cache: false, effort: 'low', onText: ({text}) => { if (live) live.textContent = text; }});
-    c.turns.push({role: 'assistant', content: r.text.trim()});
+    const text = await llmChat(c.turns, t => { if (live) live.textContent = t; });
+    c.turns.push({role: 'assistant', content: text.trim()});
   } catch (e) {
+    c.turns.pop();
     c.err = errText(e) || 'התשובה לא הגיעה. נסו לשלוח שוב.';
   }
   c.busy = false;
-  if (cur === s) { renderChat(s); const i2 = document.getElementById('chat-in'); if (i2 && !aiOff) i2.focus(); }
+  if (cur === s) { renderChat(s); const i2 = document.getElementById('chat-in'); if (i2 && !aiOff) { if (c.err) i2.value = msg; i2.focus(); } }
 }
 
 async function chatEnd(s) {
@@ -939,7 +924,7 @@ ${readingsFor(s)}
 ${transcript}
 
 תן/י משוב על אופן ההדרכה של המדריך/ה (לא על המתמחה). ${JSON_SPEC}`;
-  try { c.fb = cleanAI(await sample.json(prompt)); }
+  try { c.fb = cleanAI(await llmJSON(prompt)); }
   catch (e) { c.err = errText(e) || 'המשוב לא הגיע. אפשר לנסות שוב.'; c.ended = false; }
   c.fbWait = false;
   if (cur === s) renderChat(s);
@@ -962,7 +947,7 @@ app.addEventListener('click', e => {
       st.a[id] = {c: +b.dataset.o, retried: !!prev.retried}; save();
       const ok = s.qs[i].o[+b.dataset.o].ok;
       renderSteps(s); renderQ(s); renderSum(s);
-      if (ok) { const nb = document.querySelector(`[data-q="${id}"][data-o="${b.dataset.o}"]`); if (nb) celebrate(nb, qPts(s.qs[i], st.a[id])); }
+      if (ok) plus(qPts(s.qs[i], st.a[id]));
     }
     else if (act === 'retry') { st.a[id] = {retried: true}; save(); renderSteps(s); renderQ(s); renderSum(s); }
     else if (act === 'keys') { const a = ans(id); const ta = document.getElementById('t-' + id); if (ta) a.text = ta.value; a.showKeys = true; a.checked = true; save(); renderQ(s); renderSteps(s); renderSum(s); }
@@ -1009,7 +994,8 @@ route();
 
 (async () => {
   try { sample = (window.claude && window.claude.use) ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
-  if (sample && cur) { document.querySelectorAll('.ai-btn').forEach(b => b.hidden = false); renderChat(cur); }
+  if (!sample) backend = await probeBackend();
+  if (aiReady() && cur) { document.querySelectorAll('.ai-btn').forEach(b => b.hidden = false); renderChat(cur); }
 })();
 }
 </script>
