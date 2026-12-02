@@ -22,11 +22,16 @@ const sseLine = (text) => `data: ${JSON.stringify({ choices: [{ delta: { content
 
 async function viaClaude(mode, messages) {
   const client = new Anthropic();
-  const params = { model: CLAUDE_MODEL(), system: SYSTEM, messages, max_tokens: mode === "chat" ? 400 : 2000 };
+  // Haiku 5.5 thinks by default and thinking counts toward max_tokens: the role-play turns it off (short, fast replies);
+  // the feedback keeps light thinking with room to finish the whole JSON.
+  const params = mode === "chat"
+    ? { model: CLAUDE_MODEL(), system: SYSTEM, messages, max_tokens: 1000, thinking: { type: "disabled" } }
+    : { model: CLAUDE_MODEL(), system: SYSTEM, messages, max_tokens: 8000, output_config: { effort: "low" } };
   if (mode === "json") {
     const r = await client.messages.create(params);
     const text = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
-    return Response.json({ text });
+    if (!text) console.log("empty json answer", r.stop_reason, JSON.stringify(r.usage), r.content.map((b) => b.type).join(","));
+    return Response.json({ text, stop: r.stop_reason });
   }
   const stream = client.messages.stream(params);
   const enc = new TextEncoder();
