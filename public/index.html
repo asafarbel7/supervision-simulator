@@ -902,6 +902,15 @@ function renderChat(s) {
   if (c.err && c.ended && !c.fbWait && !c.fb) fb.insertAdjacentHTML('beforeend', `<div class="btns"><button class="btn" data-act="chat-end" data-s="${s.id}">לנסות שוב לקבל משוב</button></div>`);
 }
 
+/* keep only what the character says: drop *actions*, (stage directions) and narration paragraphs about the character */
+function speech(s, t) {
+  return String(t || '')
+    .replace(/\*[^*]*\*?/g, '').replace(/\([^)]*\)?/g, '')
+    .split(/\n\s*\n/).map(p => p.trim())
+    .filter(p => p && !p.startsWith(s.intern) && !/^\[/.test(p))
+    .join('\n\n').trim();
+}
+
 const MAX_TURNS = 3;
 const userTurns = c => c.turns.slice(2).filter(t => t.role === 'user').length;
 
@@ -972,12 +981,11 @@ async function chatSend(s) {
   const last = userTurns(c) >= MAX_TURNS;
   renderChat(s);
   const live = document.querySelector('#chat [data-live] .msg span');
-  const send = c.turns.map((t, k) => k === c.turns.length - 1 && last
-    ? {role: 'user', content: t.content + `\n\n[הערת מערכת, לא חלק מדברי המדריך: זו ההודעה האחרונה בפגישה. הגב/י לה כ${s.intern} במשפט עד שלושה, וסגור/סגרי את הפגישה באופן טבעי ומתאים למה שנאמר, למשל במה שאת/ה לוקח/ת איתך או במה שעוד לא פתור. בלי לצאת מהדמות.]`}
-    : t);
+  const note = `[הערת מערכת, לא חלק מדברי המדריך: ענה/י רק במילים ש${s.intern} אומר/ת בקול, בגוף ראשון. בלי תיאור פעולות, הבעות או מחשבות, ובלי לכתוב את השם ${s.intern}.${last ? ` זו ההודעה האחרונה בפגישה: הגב/י לה במשפט עד שלושה וסגור/סגרי את הפגישה באופן טבעי ומתאים למה שנאמר, למשל במה שאת/ה לוקח/ת איתך או במה שעוד לא פתור.` : ''}]`;
+  const send = c.turns.map((t, k) => k === c.turns.length - 1 ? {role: 'user', content: t.content + '\n\n' + note} : t);
   try {
-    const text = await llmChat(send, t => { if (live) live.textContent = t; });
-    c.turns.push({role: 'assistant', content: text.trim()});
+    const text = await llmChat(send, t => { if (live) live.textContent = speech(s, t); });
+    c.turns.push({role: 'assistant', content: speech(s, text) || text.trim()});
   } catch (e) {
     c.turns.pop();
     c.err = errText(e) || 'התשובה לא הגיעה. נסו לשלוח שוב.';
